@@ -26,6 +26,8 @@ const getLocation = async () => {
   }
 
   let loc = await Location.getCurrentPositionAsync({});
+  if (!loc) return;
+
   return {
     lat: loc.coords.latitude,
     lng: loc.coords.longitude,
@@ -40,60 +42,64 @@ export default function NearbyUnits() {
   const api = useApi();
   const router = useRouter();
 
-  const fetchNearbyUnits = async (loadingFunction) => {
-    const { lat, lng } = await getLocation();
-    api
-      .get(
-        `/api/unit/search?userLat=${lat}&userLng=${lng}&radius=40&page=1&limit=20`
-      )
-      .then((res) => setUnits(res.data))
-      .catch((err) => console.error(err))
-      .finally(() => loadingFunction(false));
-  };
+  const fetchNearbyUnits = useCallback(
+    async (loadingFunction) => {
+      const { lat, lng } = await getLocation();
+      api
+        .get(
+          `/api/unit/search?userLat=${lat}&userLng=${lng}&radius=40&page=1&limit=20`
+        )
+        .then((res) => setUnits(res.data))
+        .catch((err) => console.error(err))
+        .finally(() => loadingFunction(false));
+    },
+    [api]
+  );
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
       fetchNearbyUnits(setRefreshing);
     }, 1500);
-  }, []);
+  }, [fetchNearbyUnits]);
 
   useEffect(() => {
     setLoading(true);
     fetchNearbyUnits(setLoading);
-  }, []);
+  }, [fetchNearbyUnits]);
 
-  const keyExtractor = useCallback((item) => item._id.toString(), []);
+  const keyExtractor = useCallback((item) => item._id, []);
   const filteredUnits = useMemo(() => {
     let result = units;
     if (currentQuery?.trim() !== "") {
       const q = currentQuery?.toLowerCase();
-      result = result.filter((project) =>
-        project.name.toLowerCase().includes(q)
-      );
+      result = result.filter((unit) => unit?.title?.toLowerCase().includes(q));
     }
     return result;
   }, [units, currentQuery]);
-  const renderItem = useCallback(({ item }) => {
-    const pressHandler = () => {
-      handlePress(item._id);
-    };
-    return (
-      <UnitItem
-        key={item._id}
-        id={item._id}
-        name={item.title}
-        price={item.price}
-        image={item.image}
-        developer={item.developer?.name}
-        zone={item.zone?.name}
-        map={{
-          lat: item.location.coordinates[1],
-          lng: item.location.coordinates[0],
-        }}
-        onPressEvent={pressHandler}
-      />
-    );
-  });
+  const renderItem = useCallback(
+    ({ item }) => {
+      const pressHandler = () => {
+        handlePress(item._id);
+      };
+      return (
+        <UnitItem
+          key={item._id}
+          id={item._id}
+          name={item.title}
+          price={item.price}
+          image={item.image}
+          developer={item.developer?.name}
+          zone={item.zone?.name}
+          map={{
+            lat: item.location.coordinates[1],
+            lng: item.location.coordinates[0],
+          }}
+          onPressEvent={pressHandler}
+        />
+      );
+    },
+    [handlePress]
+  );
   const handlePress = useCallback(
     (id) => {
       router.push({

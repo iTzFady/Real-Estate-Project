@@ -29,54 +29,60 @@ export default function Zones() {
   const router = useRouter();
   const api = useApi();
 
-  const fetchZones = useCallback((loadingFunction) => {
-    api
-      .get("/api/zone/list")
-      .then((res) => setZones(res.data))
-      .catch((err) => console.error(err))
-      .finally(() => loadingFunction(false));
-  });
+  const fetchZones = useCallback(
+    (loadingFunction) => {
+      api
+        .get("/api/zone/list")
+        .then((res) => setZones(res.data))
+        .catch((err) => console.error(err))
+        .finally(() => loadingFunction(false));
+    },
+    [api]
+  );
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
       fetchZones(setRefreshing);
     }, 1500);
-  }, []);
+  }, [fetchZones]);
 
   useEffect(() => {
     setLoading(true);
     fetchZones(setLoading);
-  }, []);
+  }, [fetchZones]);
 
   useFocusEffect(
     useCallback(() => {
       fetchZones(setLoading);
-    }, [])
+    }, [fetchZones])
   );
-  const keyExtractor = useCallback((item) => item._id.toString(), []);
+  const keyExtractor = useCallback((item) => item._id, []);
   const filteredZones = useMemo(() => {
     let result = zones;
     if (currentQuery?.trim() !== "") {
       const q = currentQuery?.toLowerCase();
-      result = result.filter((zone) => zone.name.toLowerCase().includes(q));
+      result = result.filter((zone) => zone?.name?.toLowerCase().includes(q));
     }
     return result;
   }, [zones, currentQuery]);
-  const renderItem = useCallback(({ item }) => {
-    const pressHandler = () => {
-      handlePress(item._id);
-    };
-    return (
-      <ZoneItem
-        key={item._id}
-        id={item._id}
-        name={item.name}
-        description={item.description}
-        onPressEvent={pressHandler}
-      />
-    );
-  });
+  const renderItem = useCallback(
+    ({ item }) => {
+      const pressHandler = () => {
+        handlePress(item._id);
+      };
+      return (
+        <ZoneItem
+          key={item._id}
+          id={item._id}
+          name={item.name}
+          description={item.description}
+          onPressEvent={pressHandler}
+        />
+      );
+    },
+    [handlePress]
+  );
   const handlePress = useCallback(
     (id) => {
       router.push({

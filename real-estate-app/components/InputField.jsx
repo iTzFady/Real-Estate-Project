@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 export default function InputField({
   label,
   icon,
-  suffuxIcon,
+  suffixIcon,
   secureTextEntry,
   placeholder,
   value,
@@ -26,7 +26,7 @@ export default function InputField({
           value={value}
           autoCapitalize="none"
         />
-        {suffuxIcon}
+        {suffixIcon}
       </View>
     </View>
   );

@@ -1,12 +1,13 @@
 import { fonts } from "@/theme/fonts";
 import { shadow } from "@/theme/styles";
 import { formatPrice } from "@/utility/PriceFormatter";
+import { memo } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 
 const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 
-export default function UnitItem({
+function UnitItem({
   name,
   developer,
   zone,
@@ -27,7 +28,9 @@ export default function UnitItem({
         <Text style={styles.rightSide}>{formatPrice(price)}</Text>
         <View style={styles.leftSide}>
           <Text style={styles.name}>{name}</Text>
-          <Text style={styles.info}>{`By ${developer} in ${zone}`}</Text>
+          <Text style={styles.info}>
+            By {developer ?? "Unknown"} in {zone ?? "Unknown"}
+          </Text>
         </View>
       </View>
       <View style={styles.mapContainer}>
@@ -92,3 +95,4 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
+export default memo(UnitItem);

@@ -28,58 +28,66 @@ export default function Developers() {
 
   const router = useRouter();
   const api = useApi();
-  const fetchDevelopers = useCallback((loadingFunction) => {
-    api
-      .get("/api/developer/list")
-      .then((res) => setDevelopers(res.data))
-      .catch((err) => console.error(err))
-      .finally(() => {
-        loadingFunction(false);
-      });
-  }, []);
+  const fetchDevelopers = useCallback(
+    (loadingFunction) => {
+      api
+        .get("/api/developer/list")
+        .then((res) => setDevelopers(res.data))
+        .catch((err) => console.error(err))
+        .finally(() => {
+          loadingFunction(false);
+        });
+    },
+    [api]
+  );
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
       fetchDevelopers(setRefreshing);
     }, 1500);
-  }, []);
+  }, [fetchDevelopers]);
 
   useEffect(() => {
     setLoading(true);
     fetchDevelopers(setLoading);
-  }, []);
+  }, [fetchDevelopers]);
 
   useFocusEffect(
     useCallback(() => {
       fetchDevelopers(setLoading);
-    }, [])
+    }, [fetchDevelopers])
   );
 
-  const keyExtractor = useCallback((item) => item._id.toString(), []);
+  const keyExtractor = useCallback((item) => item._id, []);
   const filteredDevelopers = useMemo(() => {
     let result = developers;
     if (currentQuery?.trim() !== "") {
       const q = currentQuery?.toLowerCase();
-      result = result.filter((zone) => zone.name.toLowerCase().includes(q));
+      result = result.filter((developer) =>
+        developer?.name?.toLowerCase().includes(q)
+      );
     }
     return result;
   }, [developers, currentQuery]);
-  const renderItem = useCallback(({ item }) => {
-    const pressHandler = () => {
-      handlePress(item._id);
-    };
-    return (
-      <DeveloperItem
-        key={item._id}
-        id={item._id}
-        name={item.name}
-        count={item.projectCount}
-        logo={item.logo}
-        onPressEvent={pressHandler}
-      />
-    );
-  });
+  const renderItem = useCallback(
+    ({ item }) => {
+      const pressHandler = () => {
+        handlePress(item._id);
+      };
+      return (
+        <DeveloperItem
+          key={item._id}
+          id={item._id}
+          name={item.name}
+          count={item.projectCount}
+          logo={item.logo}
+          onPressEvent={pressHandler}
+        />
+      );
+    },
+    [handlePress]
+  );
   const handlePress = useCallback(
     (id) => {
       router.push({
@@ -121,7 +129,8 @@ export default function Developers() {
         <ActivityIndicator style={centerContainer} />
       ) : (
         <Animated.FlatList
-          contentContainerStyle={{ padding: 15, gap: 15 }}
+          contentContainerStyle={{ padding: 15 }}
+          ItemSeparatorComponent={() => <View style={{ height: 15 }} />}
           data={filteredDevelopers}
           renderItem={renderItem}
           keyExtractor={keyExtractor}

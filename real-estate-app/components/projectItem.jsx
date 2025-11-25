@@ -1,17 +1,12 @@
 import { fonts } from "@/theme/fonts";
 import { shadow } from "@/theme/styles";
 import { FontAwesome } from "@expo/vector-icons";
+import { memo } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 
-export default function ProjectItem({
-  name,
-  developer,
-  zone,
-  image,
-  onPressEvent,
-}) {
+function ProjectItem({ name, developer, zone, image, onPressEvent }) {
   return (
     <Pressable style={styles.container} onPress={onPressEvent}>
       <Image
@@ -20,10 +15,14 @@ export default function ProjectItem({
         resizeMode="cover"
       />
       <View style={styles.infoContainer}>
-        <Text style={styles.name}>{name}</Text>
+        <Text numberOfLines={1} ellipsizeMode="tail" style={styles.name}>
+          {name}
+        </Text>
         <View style={styles.info}>
           <FontAwesome name="building" size={14} color="#757575" />
-          <Text style={styles.infoText}>{developer}</Text>
+          <Text numberOfLines={1} ellipsizeMode="tail" style={styles.infoText}>
+            {developer}
+          </Text>
         </View>
         <View style={styles.info}>
           <FontAwesome name="map-marker" size={14} color="#757575" />
@@ -38,6 +37,7 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: "#FFF",
     borderRadius: 5,
+    overflow: "hidden",
     ...shadow,
   },
   infoContainer: {
@@ -63,3 +63,4 @@ const styles = StyleSheet.create({
     color: "#757575",
   },
 });
+export default memo(ProjectItem);

@@ -30,59 +30,65 @@ export default function Projects() {
   const router = useRouter();
   const { user } = useUser();
 
-  const fetchProjects = useCallback((loadingFunction) => {
-    api
-      .get("/api/project/list")
-      .then((res) => setProjects(res.data))
-      .catch((err) => console.error(err))
-      .finally(() => loadingFunction(false));
-  });
+  const fetchProjects = useCallback(
+    (loadingFunction) => {
+      api
+        .get("/api/project/list")
+        .then((res) => setProjects(res.data))
+        .catch((err) => console.error(err))
+        .finally(() => loadingFunction(false));
+    },
+    [api]
+  );
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
       fetchProjects(setRefreshing);
     }, 1500);
-  }, []);
+  }, [fetchProjects]);
 
   useEffect(() => {
     setLoading(true);
     fetchProjects(setLoading);
-  }, []);
+  }, [fetchProjects]);
 
   useFocusEffect(
     useCallback(() => {
       fetchProjects(setLoading);
-    }, [])
+    }, [fetchProjects])
   );
 
-  const keyExtractor = useCallback((item) => item._id.toString(), []);
+  const keyExtractor = useCallback((item) => item._id, []);
   const filteredProjects = useMemo(() => {
     let result = projects;
     if (currentQuery?.trim() !== "") {
       const q = currentQuery?.toLowerCase();
       result = result.filter((project) =>
-        project.name.toLowerCase().includes(q)
+        project?.name?.toLowerCase().includes(q)
       );
     }
     return result;
   }, [projects, currentQuery]);
-  const renderItem = useCallback(({ item }) => {
-    const pressHandler = () => {
-      handlePress(item._id);
-    };
-    return (
-      <ProjectItem
-        key={item._id}
-        id={item._id}
-        name={item.name}
-        image={item.image}
-        developer={item.developer?.name}
-        zone={item.zone?.name}
-        onPressEvent={pressHandler}
-      />
-    );
-  });
+  const renderItem = useCallback(
+    ({ item }) => {
+      const pressHandler = () => {
+        handlePress(item._id);
+      };
+      return (
+        <ProjectItem
+          key={item._id}
+          id={item._id}
+          name={item.name}
+          image={item.image}
+          developer={item.developer?.name}
+          zone={item.zone?.name}
+          onPressEvent={pressHandler}
+        />
+      );
+    },
+    [handlePress]
+  );
   const handlePress = useCallback(
     (id) => {
       router.push({

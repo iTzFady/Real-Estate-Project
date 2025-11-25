@@ -1,9 +1,10 @@
 import { fonts } from "@/theme/fonts";
 import { shadow } from "@/theme/styles";
 import { Entypo } from "@expo/vector-icons/";
+import { memo } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 const apiUrl = process.env.EXPO_PUBLIC_API_URL;
-export default function DeveloperItem({ name, count, logo, onPressEvent }) {
+function DeveloperItem({ name, count, logo, onPressEvent }) {
   return (
     <View style={styles.container}>
       <View style={styles.developerInfo}>
@@ -54,3 +55,4 @@ const styles = StyleSheet.create({
     borderRadius: 30,
   },
 });
+export default memo(DeveloperItem);

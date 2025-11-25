@@ -112,7 +112,7 @@ export default function Login() {
                   label="Password"
                   icon={<Feather name="lock" size={24} color="gray" />}
                   secureTextEntry={!showPassword}
-                  suffuxIcon={
+                  suffixIcon={
                     <TouchableOpacity
                       onPress={() => setShowPassword((prevState) => !prevState)}
                     >

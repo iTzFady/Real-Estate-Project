@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { View } from "react-native";
 
-function Separator({ margin }) {
+function Separator() {
   return (
     <View
       style={{

@@ -1,8 +1,9 @@
 import { fonts } from "@/theme/fonts";
 import { shadow } from "@/theme/styles";
 import { Entypo } from "@expo/vector-icons/";
+import { memo } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-export default function ZoneItem({ name, description, onPressEvent }) {
+function ZoneItem({ name, description, onPressEvent }) {
   return (
     <View style={styles.container}>
       <View style={styles.infoContainer}>
@@ -41,3 +42,4 @@ const styles = StyleSheet.create({
     color: "#6B7280",
   },
 });
+export default memo(ZoneItem);

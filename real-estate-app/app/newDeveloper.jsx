@@ -19,7 +19,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
-export default function NewProject() {
+export default function NewDeveloper() {
   const [loading, setLoading] = useState(false);
 
   const router = useRouter();
@@ -37,15 +37,14 @@ export default function NewProject() {
   const api = useApi();
 
   const onSubmit = async (data) => {
-    console.log(data);
     const formData = new FormData();
-    formData.append("name", data.title);
+    formData.append("name", data.name);
     formData.append("description", data.description);
     formData.append("logo", data.logo);
     setLoading(true);
     await api
       .post("/api/developer/create", formData, {
-        timeout: 0,
+        timeout: 25000,
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -63,7 +62,7 @@ export default function NewProject() {
         Toast.show({
           type: "error",
           text1: "Error occured",
-          text2: err.response.data.error,
+          text2: err?.response?.data?.error || "Something went wrong",
         });
       })
       .finally(() => setLoading(false));
@@ -170,7 +169,7 @@ const styles = StyleSheet.create({
     height: 45,
     flexDirection: "column",
     paddingHorizontal: 20,
-    marginBlock: "25",
+    marginVertical: 25,
   },
   dropdownLabel: {
     fontSize: 24,

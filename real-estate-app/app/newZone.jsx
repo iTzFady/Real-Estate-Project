@@ -63,11 +63,11 @@ export default function NewZone() {
         router.back();
       })
       .catch((err) => {
-        console.log(err.response);
+        console.error(err.response);
         Toast.show({
           type: "error",
           text1: "Error occured",
-          text2: err.response.data.error,
+          text2: err?.response?.data?.error || "Something went wrong",
         });
       })
       .finally(() => setLoading(false));
@@ -188,45 +188,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 5,
     marginLeft: 20,
-  },
-
-  dropdownContainer: {
-    height: 45,
-    flexDirection: "column",
-    paddingHorizontal: 20,
-    marginBlock: "25",
-  },
-  dropdownLabel: {
-    fontSize: 24,
-    fontFamily: fonts.medium,
-  },
-  dropdown: {
-    backgroundColor: "#fff",
-    borderRadius: 10,
-    height: 45,
-    borderWidth: 1,
-  },
-  dropdownSelectText: {
-    color: "#000",
-    fontSize: 20,
-  },
-  dropdownPlaceholder: {
-    color: "#999",
-    marginLeft: 8,
-    fontSize: 20,
-  },
-  dropdownItemContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    margin: 10,
-  },
-  dropdownItem: {
-    color: "#333",
-    fontSize: 20,
-    marginRight: 15,
-  },
-  dropdownItemIcon: {
-    padding: 10,
   },
   buttonContainer: {
     marginHorizontal: "auto",

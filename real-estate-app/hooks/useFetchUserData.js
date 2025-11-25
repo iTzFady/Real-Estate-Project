@@ -58,6 +58,6 @@ export const useFetchUserData = () => {
         .finally(() => setLoading(false));
     };
     fetchData();
-  }, []);
+  }, [api, router, updateUser, removeToken]);
   return { units, loading, setUnits };
 };

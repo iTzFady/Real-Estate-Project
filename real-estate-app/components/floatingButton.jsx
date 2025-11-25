@@ -1,6 +1,8 @@
+import { shadow } from "@/theme/styles";
 import Entypo from "@expo/vector-icons/Entypo";
+import { memo } from "react";
 import { StyleSheet, TouchableOpacity } from "react-native";
-export default function FloatingButton({ onPressEvent }) {
+function FloatingButton({ onPressEvent }) {
   return (
     <TouchableOpacity style={styles.container} onPress={onPressEvent}>
       <Entypo name="plus" size={24} color="white" />
@@ -19,5 +21,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     bottom: 15,
     right: 15,
+    ...shadow,
   },
 });
+export default memo(FloatingButton);

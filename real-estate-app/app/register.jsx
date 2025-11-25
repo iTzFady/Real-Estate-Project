@@ -44,11 +44,8 @@ export default function Register() {
       });
       return;
     }
-    const payload = {
-      name: data.name,
-      email: data.email,
-      password: data.password,
-    };
+    const payload = data;
+    delete payload.confirmPassword;
 
     setLoading(true);
     api
@@ -144,13 +141,19 @@ export default function Register() {
           <Controller
             control={control}
             name="password"
-            rules={{ required: "Please write your password", minLength: 6 }}
+            rules={{
+              required: "Please write your password",
+              minLength: {
+                value: 6,
+                message: "Password must be at least 6 chars",
+              },
+            }}
             render={({ field: { onChange, value } }) => (
               <InputField
                 label="Password"
                 icon={<Feather name="lock" size={24} color="gray" />}
                 secureTextEntry={!showPassword}
-                suffuxIcon={
+                suffixIcon={
                   <TouchableOpacity
                     onPress={() => setShowPassword((prevState) => !prevState)}
                   >
@@ -176,7 +179,7 @@ export default function Register() {
                 label="Confirm Password"
                 icon={<Feather name="lock" size={24} color="gray" />}
                 secureTextEntry={!showConfirmPassword}
-                suffuxIcon={
+                suffixIcon={
                   <TouchableOpacity
                     onPress={() =>
                       setShowConfirmPassword((prevState) => !prevState)

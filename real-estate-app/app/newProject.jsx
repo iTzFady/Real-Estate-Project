@@ -44,7 +44,6 @@ export default function NewProject() {
   const api = useApi();
 
   const onSubmit = async (data) => {
-    console.log(data);
     const formData = new FormData();
     formData.append("name", data.name);
     formData.append("description", data.description);
@@ -71,7 +70,7 @@ export default function NewProject() {
         Toast.show({
           type: "error",
           text1: "Error occured",
-          text2: err,
+          text2: err?.response?.data?.error || "Something went wrong",
         });
       })
       .finally(() => setLoading(false));
@@ -82,18 +81,18 @@ export default function NewProject() {
       .get("/api/developer/list")
       .then((res) => setDevelopers(res.data))
       .catch((err) => console.error(err));
-  }, []);
+  }, [api]);
   const fetchZones = useCallback(() => {
     api
       .get("/api/zone/list")
       .then((res) => setZones(res.data))
       .catch((err) => console.error(err));
-  });
+  }, [api]);
 
   useEffect(() => {
     fetchZones();
     fetchDevelopers();
-  }, []);
+  }, [fetchDevelopers, fetchZones]);
 
   if (!zones || !developers) {
     return <ActivityIndicator size="large" style={centerContainer} />;
@@ -250,10 +249,10 @@ const styles = StyleSheet.create({
     height: 45,
     flexDirection: "column",
     paddingHorizontal: 20,
-    marginBlock: "25",
+    marginVertical: 25,
   },
   dropdownLabel: {
-    fontSize: 24,
+    fontSize: 16,
     fontFamily: fonts.medium,
   },
   dropdown: {

@@ -1,5 +1,5 @@
 import { useToken } from "@/context/TokenContext";
-// import { useUser } from "@/context/UserContext";
+import { useUser } from "@/context/UserContext";
 import { fonts } from "@/theme/fonts";
 import {
   Entypo,
@@ -26,7 +26,7 @@ const { width } = Dimensions.get("window");
 export default function SideDrawer({ show, setShow }) {
   const slideAnim = useRef(new Animated.Value(width)).current;
   const router = useRouter();
-  // const { user, updateUser } = useUser();
+  const { user, updateUser } = useUser();
   const { removeToken } = useToken();
   useEffect(() => {
     if (show) {
@@ -67,7 +67,7 @@ export default function SideDrawer({ show, setShow }) {
           onPress: async () => {
             try {
               await removeToken("userToken");
-              // updateUser(null);
+              updateUser(null);
             } catch (err) {
               Toast.show({
                 type: "success",
@@ -82,7 +82,7 @@ export default function SideDrawer({ show, setShow }) {
       ],
       { cancelable: false }
     );
-  }, []);
+  }, [removeToken, updateUser, router]);
 
   return (
     <Modal

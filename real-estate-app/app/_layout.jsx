@@ -1,3 +1,4 @@
+import { NoInternetModal } from "@/components/NoInternetModal";
 import { TokenProvider, useToken } from "@/context/TokenContext";
 import { UserProvider } from "@/context/UserContext";
 import {
@@ -6,10 +7,11 @@ import {
   Inter_700Bold,
   useFonts,
 } from "@expo-google-fonts/inter";
+import NetInfo from "@react-native-community/netinfo";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
@@ -17,6 +19,7 @@ SplashScreen.preventAutoHideAsync();
 
 function AppProviders() {
   const { loading } = useToken();
+  const [isOffline, setOfflineStatus] = useState(false);
 
   const [loaded, error] = useFonts({
     Inter_700Bold,
@@ -29,6 +32,15 @@ function AppProviders() {
       SplashScreen.hideAsync();
     }
   }, [loaded, error]);
+
+  useEffect(() => {
+    const unsub = NetInfo.addEventListener((state) => {
+      const offline = !(state.isConnected && state.isInternetReachable);
+      setOfflineStatus(offline);
+    });
+
+    return () => unsub();
+  }, []);
 
   if ((!loaded && !error) || loading) {
     return (
@@ -47,6 +59,7 @@ function AppProviders() {
             animation: "fade_from_bottom",
             contentStyle: { backgroundColor: "#F6F7F8" },
           }}
+          initialRouteName="home"
         >
           <Stack.Screen name="home" />
           <Stack.Screen name="login" />
@@ -65,6 +78,7 @@ function AppProviders() {
           <Stack.Screen name="newDeveloper" />
           <Stack.Screen name="newZone" />
         </Stack>
+        <NoInternetModal visible={isOffline} />
         <Toast />
         <StatusBar style="dark" />
       </SafeAreaProvider>

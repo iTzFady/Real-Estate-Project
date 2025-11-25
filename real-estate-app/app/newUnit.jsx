@@ -48,7 +48,6 @@ export default function NewUnit() {
   const api = useApi();
 
   const onSubmit = async (data) => {
-    console.log(data);
     const formData = new FormData();
     formData.append("title", data.title);
     formData.append("description", data.description);
@@ -79,7 +78,7 @@ export default function NewUnit() {
         Toast.show({
           type: "error",
           text1: "Error occured",
-          text2: err,
+          text2: err?.response?.data?.error || "Something went wrong",
         });
       })
       .finally(() => setLoading(false));
@@ -162,7 +161,13 @@ export default function NewUnit() {
           <Controller
             control={control}
             name="price"
-            rules={{ required: "Price is required", pattern: "^d+(.d+)?$" }}
+            rules={{
+              required: "Price is required",
+              pattern: {
+                value: /^\d+(\.\d+)?$/,
+                message: "Invalid price format",
+              },
+            }}
             render={({ field: { onChange, value } }) => (
               <InputField label="Price" onChangeText={onChange} value={value} />
             )}
@@ -170,7 +175,13 @@ export default function NewUnit() {
           <Controller
             control={control}
             name="latitude"
-            rules={{ required: "latitude is required", pattern: "^d+(.d+)?$" }}
+            rules={{
+              required: "latitude is required",
+              pattern: {
+                value: /^\d+(\.\d+)?$/,
+                message: "Invalid latitude format",
+              },
+            }}
             render={({ field: { onChange, value } }) => (
               <InputField
                 label="latitude"
@@ -182,7 +193,13 @@ export default function NewUnit() {
           <Controller
             control={control}
             name="longitude"
-            rules={{ required: "longitude is required", pattern: "^d+(.d+)?$" }}
+            rules={{
+              required: "longitude is required",
+              pattern: {
+                value: /^\d+(\.\d+)?$/,
+                message: "Invalid longitude format",
+              },
+            }}
             render={({ field: { onChange, value } }) => (
               <InputField
                 label="longitude"
@@ -322,10 +339,10 @@ const styles = StyleSheet.create({
     height: 45,
     flexDirection: "column",
     paddingHorizontal: 20,
-    marginBlock: "25",
+    marginVertical: 25,
   },
   dropdownLabel: {
-    fontSize: 24,
+    fontSize: 16,
     fontFamily: fonts.medium,
   },
   dropdown: {

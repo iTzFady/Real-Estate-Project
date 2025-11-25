@@ -34,53 +34,56 @@ export default function Home() {
   const api = useApi();
   const router = useRouter();
   const { units, loading, setUnits } = useFetchUserData();
-  const fetchData = () => {
+  const fetchData = useCallback(() => {
     api
       .get("/api/unit/list")
       .then((res) => setUnits(res.data))
       .catch((err) => console.error(err))
       .finally(() => setRefreshing(false));
-  };
+  }, [api, setUnits]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => fetchData(), 1500);
-  }, []);
+  }, [fetchData]);
   useFocusEffect(
     useCallback(() => {
       fetchData();
-    }, [])
+    }, [fetchData])
   );
-  const keyExtractor = useCallback((item) => item._id.toString(), []);
+  const keyExtractor = useCallback((item) => item._id, []);
   const filteredUnits = useMemo(() => {
     let result = units;
     if (currentQuery?.trim() !== "") {
       const q = currentQuery?.toLowerCase();
-      result = result.filter((unit) => unit.title.toLowerCase().includes(q));
+      result = result.filter((unit) => unit?.title?.toLowerCase().includes(q));
     }
     return result;
   }, [units, currentQuery]);
-  const renderItem = useCallback(({ item }) => {
-    const pressHandler = () => {
-      handlePress(item._id);
-    };
-    return (
-      <UnitItem
-        key={item._id}
-        id={item._id}
-        name={item.title}
-        price={item.price}
-        image={item.image}
-        developer={item.developer?.name}
-        zone={item.zone?.name}
-        map={{
-          lat: item.location.coordinates[1],
-          lng: item.location.coordinates[0],
-        }}
-        onPressEvent={pressHandler}
-      />
-    );
-  });
+  const renderItem = useCallback(
+    ({ item }) => {
+      const pressHandler = () => {
+        handlePress(item._id);
+      };
+      return (
+        <UnitItem
+          key={item._id}
+          id={item._id}
+          name={item.title}
+          price={item.price}
+          image={item.image}
+          developer={item.developer?.name}
+          zone={item.zone?.name}
+          map={{
+            lat: item.location.coordinates[1],
+            lng: item.location.coordinates[0],
+          }}
+          onPressEvent={pressHandler}
+        />
+      );
+    },
+    [handlePress]
+  );
   const handlePress = useCallback(
     (id) => {
       router.push({
@@ -135,7 +138,8 @@ export default function Home() {
         <ActivityIndicator style={centerContainer} />
       ) : (
         <Animated.FlatList
-          contentContainerStyle={{ padding: 15, gap: 15 }}
+          contentContainerStyle={{ padding: 15 }}
+          ItemSeparatorComponent={() => <View style={{ height: 15 }} />}
           data={filteredUnits}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
