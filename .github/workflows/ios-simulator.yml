@@ -23,8 +23,8 @@ jobs:
       EXPO_PUBLIC_API_URL: ${{ vars.PREVIEW_API_URL }}
       RCT_NO_LAUNCH_PACKAGER: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -81,7 +81,7 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$IOS_APP" artifacts/real-estate-ios-simulator.zip
           (cd artifacts && shasum -a 256 real-estate-ios-simulator.zip > SHA256SUMS)
           cp docs/tester-guide.md artifacts/README.md
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: ios-simulator-${{ github.run_number }}
           path: artifacts/

@@ -14,3 +14,8 @@ Actual listing photos come from administrators. Missing images and the preview's
 ## Recruiter entry
 
 The showcase entry places its start/continue action directly below the headline with a concise private-session notice. An existing illustrative property photograph carries the visual emphasis; guidance and role steps remain secondary. Its Inter/navy/blue tokens match the application, images have explicit dimensions and caching, and the single short entrance respects reduced motion. Browser checks cover CTA visibility and overflow at320/768/1440. The polish follows the [unslop](https://heydamir.design/unslop) skill principles by Damir Sokolovsky (CC BY4.0): quiet chrome, product-specific imagery and deliberate spacing. No source image is represented as an actual available property.
+
+
+## Application identity
+
+The installed app, welcome screen, splash screen and favicon use Real Estate branding. A committed SVG house mark in `apps/mobile/assets/brand` is exported to opaque iOS/app icons, transparent Android adaptive/themed assets and a splash mark. Regenerate the PNGs with `node scripts/generate-brand.cjs` after installing Chromium for Playwright. These replace the framework starter icon; preview application IDs remain separate to allow side-by-side installation without changing the product display name.

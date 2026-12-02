@@ -2,6 +2,7 @@ name: Verify application
 on:
   pull_request:
   push:
+    branches: [main, master]
 concurrency:
   group: verify-${{ github.ref }}
   cancel-in-progress: true
@@ -12,8 +13,8 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -26,7 +27,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Verify guest workflows in a browser
         run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
           name: application-browser-failure
@@ -36,7 +37,7 @@ jobs:
       - name: Record dependency audit for review
         if: always()
         run: npm audit --json > dependency-audit.json || test -s dependency-audit.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: dependency-audit
