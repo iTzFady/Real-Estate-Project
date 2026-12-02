@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Real Estate",
+    "slug": "real-estate-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/brand/icon.png",
+    "scheme": "realestateapp",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#172D46",
+        "foregroundImage": "./assets/brand/foreground.png",
+        "monochromeImage": "./assets/brand/monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.faaady.realestateapp"
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/brand/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/splash.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F6F7F9",
+          "dark": {
+            "backgroundColor": "#F6F7F9"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true,
+      "autolinkingModuleResolution": true
+    }
+  }
+}

@@ -1,0 +1,101 @@
+name: Signed Android and iOS builds
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform to build
+        type: choice
+        default: all
+        options: [all, android, ios]
+      profile:
+        description: Hosted guest access or account-based production configuration
+        type: choice
+        default: hosted
+        options: [hosted, production]
+  push:
+    branches: [main, master]
+    paths:
+      - "apps/mobile/**"
+      - "package*.json"
+      - ".github/workflows/production-build.yml"
+permissions:
+  contents: read
+concurrency:
+  group: signed-build-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.ENABLE_SIGNED_BUILDS == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: production
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(inputs.platform == 'android' && '["android"]' || inputs.platform == 'ios' && '["ios"]' || '["android","ios"]') }}
+    env:
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+      APP_API_URL: ${{ vars.APP_API_URL }}
+      PRODUCTION_API_URL: ${{ vars.PRODUCTION_API_URL }}
+      EXPO_PUBLIC_SHOWCASE_MODE: ${{ (inputs.profile || 'hosted') == 'hosted' && 'true' || 'false' }}
+      EXPO_PUBLIC_DEMO_MODE: "false"
+      APP_VARIANT: production
+      BUILD_PLATFORM: ${{ matrix.platform }}
+      BUILD_PROFILE: ${{ inputs.profile || 'hosted' }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Select API for the exact build profile
+        run: node -e 'const fs=require("node:fs");const url=require("./scripts/deploy-application.cjs").signedBuildApiUrl(process.env.BUILD_PROFILE);fs.appendFileSync(process.env.GITHUB_ENV,`EXPO_PUBLIC_API_URL=${url}\n`);'
+      - name: Check signing setup
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          node scripts/release-config.cjs
+          test -n "$EXPO_TOKEN" || { echo 'Configure EXPO_TOKEN in the production GitHub environment'; exit 1; }
+          test -n "$EAS_PROJECT_ID" || { echo 'Configure EAS_PROJECT_ID in the production GitHub environment'; exit 1; }
+      - run: node scripts/check-backend.cjs
+      - run: npm ci
+      - run: npm run check
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Build signed AAB or IPA on Expo infrastructure
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        working-directory: apps/mobile
+        run: npx --yes eas-cli@27.11.0 build --platform "$BUILD_PLATFORM" --profile "$BUILD_PROFILE" --non-interactive --wait --json > build-result.json
+      - name: Download signed artifact
+        working-directory: apps/mobile
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          (async () => {
+            const result = JSON.parse(fs.readFileSync('build-result.json', 'utf8'));
+            const build = Array.isArray(result) ? result[0] : result;
+            if (build?.status !== 'FINISHED' || !build.artifacts?.buildUrl) throw new Error('EAS build did not finish');
+            const url = new URL(build.artifacts.buildUrl);
+            if (url.protocol !== 'https:' || url.username || url.password || !['expo.dev', 'expo.io'].some(domain => url.hostname === domain || url.hostname.endsWith(`.${domain}`))) throw new Error('Unexpected EAS artifact URL');
+            const response = await fetch(url, { signal: AbortSignal.timeout(120000) });
+            if (!response.ok) throw new Error(`Artifact download failed: HTTP ${response.status}`);
+            const ext = process.env.BUILD_PLATFORM === 'ios' ? 'ipa' : 'aab';
+            fs.mkdirSync('signed-artifacts', { recursive: true });
+            const file = `signed-artifacts/real-estate.${ext}`;
+            fs.writeFileSync(file, Buffer.from(await response.arrayBuffer()));
+            const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+            fs.writeFileSync('signed-artifacts/SHA256SUMS', `${hash}  real-estate.${ext}\n`);
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Signed ${process.env.BUILD_PLATFORM} artifact\n\nBuild ID: \`${build.id}\`. Download the signed build artifact below. No store or TestFlight upload was performed.\n`);
+          })().catch(error => { console.error(error.message); process.exitCode = 1; });
+          JS
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: signed-${{ matrix.platform }}-${{ github.run_number }}
+          path: |
+            apps/mobile/signed-artifacts/
+            apps/mobile/build-result.json
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
