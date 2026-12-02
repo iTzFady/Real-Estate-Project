@@ -1,0 +1,97 @@
+name: Android app APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "apps/mobile/**"
+      - "scripts/**"
+      - "package*.json"
+      - ".github/workflows/android-preview.yml"
+permissions:
+  contents: read
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
+      APP_VARIANT: preview
+      EXPO_PUBLIC_API_URL: ${{ vars.PREVIEW_API_URL }}
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+      GOOGLE_MAPS_API_KEY: ${{ secrets.PREVIEW_GOOGLE_MAPS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Choose connected app or offline catalog
+        run: |
+          if [ -z "$EXPO_PUBLIC_API_URL" ]; then
+            echo 'EXPO_PUBLIC_SHOWCASE_MODE=false' >> "$GITHUB_ENV"
+            echo 'EXPO_PUBLIC_DEMO_MODE=true' >> "$GITHUB_ENV"
+            echo 'Building the offline catalog; set PREVIEW_API_URL for connected access.'
+          else
+            echo 'EXPO_PUBLIC_SHOWCASE_MODE=true' >> "$GITHUB_ENV"
+            echo 'EXPO_PUBLIC_DEMO_MODE=false' >> "$GITHUB_ENV"
+            node scripts/check-backend.cjs
+          fi
+      - run: npm ci
+      - run: npm run check
+      - name: Refuse vulnerable release dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Generate Android native project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+      - name: Build standalone app
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleRelease --no-daemon --max-workers=2
+      - name: Prepare tester download
+        run: |
+          mkdir -p artifacts
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk artifacts/real-estate.apk
+          (cd artifacts && sha256sum real-estate.apk > SHA256SUMS)
+          cp docs/tester-guide.md artifacts/README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-app-${{ github.run_number }}
+          path: artifacts/
+          retention-days: 30
+          if-no-files-found: error
+          overwrite: true
+      - name: Show installation instructions
+        run: |
+          printf '%s\n' '### Android app ready' 'Download the **android-app** artifact below, unzip it, then install **real-estate.apk** on an Android device.' 'This standalone app does not need Expo Go or a development server.' 'It uses a test signing key and a separate application ID; production signing uses the EAS production profile.' >> "$GITHUB_STEP_SUMMARY"
+  publish:
+    needs: build
+    if: vars.PUBLISH_PREVIEW_RELEASE == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-app-${{ github.run_number }}
+          path: artifacts
+      - name: Publish optional public download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BUILD_TAG="android-${GITHUB_RUN_ID}"
+          cp docs/tester-guide.md artifacts/release-notes.md
+          if gh release view "$BUILD_TAG" > /dev/null 2>&1; then
+            gh release upload "$BUILD_TAG" artifacts/real-estate.apk artifacts/SHA256SUMS --clobber
+          else
+            gh release create "$BUILD_TAG" artifacts/real-estate.apk artifacts/SHA256SUMS --prerelease --target "$GITHUB_SHA" --title "Real Estate Android build ${GITHUB_RUN_NUMBER}" --notes-file artifacts/release-notes.md
+          fi

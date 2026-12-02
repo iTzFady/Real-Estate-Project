@@ -1,0 +1,62 @@
+{
+  "recordedAt": "2026-11-27T23:01:14.305Z",
+  "node": "v26.13.1",
+  "fixture": {
+    "developers": 1,
+    "projects": 10,
+    "unitsPerProject": 30,
+    "units": 300,
+    "descriptionCharacters": 780
+  },
+  "method": "Disposable MongoDB replica set; localhost HTTP with authentication; one warmup and five measured requests per endpoint. Timings describe this machine only; byte counts are the stable comparison.",
+  "results": [
+    {
+      "endpoint": "/api/project/list",
+      "bytes": 383141,
+      "medianMs": 36.915,
+      "samplesMs": [
+        35.078,
+        32.508,
+        44.623,
+        36.915,
+        42.444
+      ]
+    },
+    {
+      "endpoint": "/api/developer/list",
+      "bytes": 12081,
+      "medianMs": 6.583,
+      "samplesMs": [
+        6.609,
+        6.583,
+        6.904,
+        5.109,
+        6.408
+      ]
+    },
+    {
+      "endpoint": "/api/project/list?summary=1",
+      "bytes": 3781,
+      "medianMs": 7.459,
+      "samplesMs": [
+        7.459,
+        7.708,
+        8.196,
+        6.911,
+        7.316
+      ]
+    },
+    {
+      "endpoint": "/api/developer/list?summary=1",
+      "bytes": 201,
+      "medianMs": 4.72,
+      "samplesMs": [
+        4.493,
+        5.128,
+        5.33,
+        4.72,
+        4.392
+      ]
+    }
+  ]
+}

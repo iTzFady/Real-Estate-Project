@@ -1,0 +1,85 @@
+# Verification and remaining release steps
+
+## Portfolio completion verification
+
+The final root check passes144 tests (124 API/account/catalog/showcase +20 tooling), zero skipped, and the committed browser walkthrough passes separately. The connected fictional showcase adds22 HTTP/database regression cases for five identities, temporary expiry/revocation, real/demo and cross-visitor isolation, non-admin reviewer permissions, normalized account-mail blocking, sample-country boundaries, listing/upload/mutation budgets, session capacity/rate limits, concurrent starts and scoped record/file cleanup. Eight deployment helper tests cover exact revisions, provider failures, separate signed-build API origins, Netlify promotion and a temporary-session/photo-write smoke gate. Two local launcher tests cover connected flags and explicit LAN/secret configuration. An additional account test proves showcase-only cannot send already-queued ordinary account mail. The rate-limit test freezes its clock and explicitly checks next-hour renewal, avoiding a false failure observed at the actual hour rollover.
+
+The committed [Chromium recruiter test](../e2e/application.spec.cjs) passed against the actual API and a temporary MongoDB replica set. It checks the start action at320/768/1440, five roles, inquiry/lead note, second-visitor isolation, scoped agency approval, owner/agent differences, reset and end, with no unexpected API failures or browser console warnings/errors. It now runs in CI; earlier temporary-script-only browser limitations below describe previous passes. Screenshots in docs/images are actual renders of fictional fixtures.
+
+The deployable Docker image passed a separate Node22/nonroot smoke: custom PORT health/revision, five-role session, versioned multipart photo write, service restart with the same valid session, then fixture/file cleanup. No existing user containers or real database were changed. Web and Android/iOS JS exports and the refreshed test-signed Android preview are local evidence; Xcode, EAS signing and real Render/Netlify/GitHub executions remain external setup checks.
+
+[Portfolio setup](deployment.md) gives the exact one-time accounts/variables/secrets. No email provider or real-brokerage legal setup is needed for the fictional showcase; ordinary real mode keeps its separate requirements.
+
+
+## Marketplace verification — 2026-12-02
+
+The multi-agency release adds38 isolated MongoDB/HTTP regression tests and5 account tests. Root `npm run check` passes111 tests total (101 API +10 tooling), zero skipped, with zero mobile lint warnings. Tenant/security tests cover approval/suspension, current membership, cross-agency denial, concurrent revocation/publication, stale edits, inquiry deduplication/privacy, malicious fields, currency/rent/calendar validation, photo limits/removal/failed-upload cleanup, transactional audit rollback, complete activity preservation and enabled-country visibility/inquiry gates.
+
+Reproduced and fixed during this pass: February31 normalized intoMarch; disabled-country listings still accepting inquiries by old ID;200-event lead history locking future edits; hoisted Expo CLI unable to resolve its workspace router; account email fragments failing to update an already-open account screen. Red tests/runtime failures were observed before fixes; assertions were retained. Optimistic conflicts/lifecycle errors use409 consistently.
+
+Actual isolated API/database browser tests passed buyer and staff flows: listing filters/pagination, inquiry/own inbox, pending agency registration, platform approval, staff add/remove, rental draft/upload/publish/close, photo removal and lazy full-history20+1 pagination. At320/768/1440 there was no settled layout overflow and no browser warnings/errors. Account browser tests passed forgotten-password → queued fake-provider email → fragment reset form → new-password login, plus email verification. Tokens are never logged by those harnesses. Browser scripts/logs are temporary local evidence, not CI browser gates.
+
+Account unit/integration tests verify single use, purpose binding, explicit expiry and global reset revocation. Independent fake-provider checks also confirmed outbox encryption, hash-only redemption storage and simultaneous distinct reset-token invalidation. No actual customer email was sent.
+
+Web export, Android/iOS JS export and local standalone ARM64 APK build succeeded. APK signature verified with apksigner. Local native build used cached Gradle9.5/JDK17 (the generated CI workflow uses its own pinned toolchain); the corrected SDK environment points both SDK variables to the same installed SDK. A local initial SDK-path conflict was corrected without changing application code. Dependency audit reports zero known vulnerabilities at verification time.
+
+The refreshed APK is an offline legacy-catalog demo; connect a staging API to exercise agency workflows. No physical-device/emulator session, production deployment, signed store build, real email deliverability, backup restore, country-law approval or production load test is claimed. Privacy/export/erasure/retention and launch-country/operator configuration remain explicit gates in [launch-checklist.md](launch-checklist.md).
+
+
+## Current result
+
+The monorepo and follow-up release/UI/performance work are covered by **58 API/database tests and 9 tooling/demo/session tests (67 total)**, with no skipped scenarios. Lint permits zero warnings. The API tests use an isolated real MongoDB replica set; they never modify the configured production database.
+
+The release pass upgrades Expo to SDK 58 and aligns React/React Native/native modules. The root dependency audit reports **zero known advisories** after removing the old native dependency graph and aligning the fingerprint minimatch dependency. This replaces the earlier SDK 54 audit findings. Audit checks are now blocking in CI at high severity. A fresh December 2 audit also caught the newly published Windows `cross-spawn` advisory; the lockfile now uses the patched 7.1.2 release. See the [upstream advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
+
+Verified checks:
+
+- Root lint and all automated tests.
+- Production startup/HTTPS origin/proxy/secret validation and release URL validation.
+- Shared login throttling, per-token revocation, unique sign-ins and safe malformed-body errors.
+- Token identity/persistence races, including newer-session protection and failed concurrent saves.
+- Summary/compact API representations, child-independent payload budgets, filtering and pagination while retaining legacy representations.
+- Read-only demo isolation: no real HTTP fallback, no administrator role, no writes, and no stored live token hydration.
+- API container image build and production Compose configuration parsing.
+- Native Android project generation, preview ID/configuration and bundled native map fallback.
+- Web SPA export and browser checks at 320/768/1440 px, search, property/project details, related units, logout/reentry, reduced motion and no unexpected browser errors/warnings.
+
+Browser demo checks made **zero API network requests**. The demo does not depend on backend connectivity. Native APK and container verification results are recorded below.
+
+## Live browser verification
+
+The final connected-browser check used the real API and an isolated MongoDB replica set: registration returned 201; sign-in/profile/catalog reads returned 200; server-side search found a property beyond page one; compact property detail worked at 320 px; the paginated project selector filled inherited developer/zone labels; server logout returned 204. No unexpected console errors/warnings were recorded.
+
+This check reproduced and corrected a URL fallback using bitwise `|` instead of logical `||`, which had directed requests to the web host. The client lint configuration now rejects bitwise operators; the guard was observed failing on the bug before the correction. Generated native/bundle output stays globally excluded from source linting.
+
+## Measured performance
+
+The project-card response shrank **383,141 → 3,781 bytes (99.01%)** on the fixed 300-unit fixture. Recorded localhost median was 36.915 → 7.459 ms. Developer-card payload fell 98.34%. See [performance evidence](performance.md) and the committed raw samples. No production p95 or device FPS claim is made.
+
+## Bugs reproduced before fixes
+
+The first regression run had 24 failures in 28 scenarios, including concurrent unit creation/project deletion leaving an orphan. Later red tests reproduced legacy orphan repair failures, image-only updates, uppercase reference conflicts, and unbounded child responses. New release tests reproduced missing throttling, missing revocation, broad CORS headers and reflected malformed JSON. These paths now pass.
+
+Browser verification also found a toast overflowing narrow screens, and review found an offline overlay blocking the demo plus stale authentication responses clearing newer sessions. Both behavior and regression coverage were corrected. Independent follow-up review found no remaining release blocker in the changed session/read/workflow configuration; its concurrent-save rollback observation is also covered.
+
+## Limits and operator work
+
+- This is still a project-based sale catalog, not a booking, rental, payment, contract or ownership-verification system. No country-specific transaction rules are asserted.
+- Existing data requires the read-only audit and operator-confirmed repairs; historical currency/email/reference correctness cannot be inferred from code.
+- A production backend, DNS/TLS deployment, real credentials, backups, monitoring, native-device testing and store-policy/privacy requirements have not been provisioned by repository edits.
+- Preview builds use test signing and a separate app ID. Production builds need the actual Expo project and production keystore; no store submission/publication is performed automatically.
+- Password recovery/email verification, account lifecycle/retention tooling, a domain write audit trail and tenant isolation are not implemented. Web token storage remains JavaScript-accessible; a cookie/CSRF redesign needs an explicit web deployment contract.
+- Native map/image/location permission behavior still needs real-device testing. Nearby shows the first 20 results for its radius. Admin reference selectors now use the same paginated server search as the catalog.
+- Name/title substring searches can scan large collections. Compact payloads and query bounds improve the current workload, but production-volume load tests and field measurements are still needed.
+- Upload validation checks MIME/leading signatures and size, not full image decoding or malware scanning. Public assets remain retained after record removal/replacement; storage cleanup and backup/restore testing are operational tasks.
+- Database and file storage do not share one atomic commit. Process termination can leave unreferenced uploaded files, which should be included in retention review.
+
+These are practical release limits. “Production ready” requires the configured service and device/operational checks to pass in your environment, not just local source verification. See [release instructions](release.md).
+
+## Final build checks
+
+The nonroot API container was started against an isolated replica set and verified: readiness returned 200, protected catalog access without credentials returned 401, and the container user was `node`. The container was stopped and its disposable database removed afterward.
+
+The clean root lockfile install and Expo Doctor **20/20** checks passed. Android and iOS JavaScript/asset exports passed on SDK 58. The preview APK also compiled successfully using the available cached Gradle 9.5 toolchain; the GitHub workflow uses the SDK-generated Gradle wrapper 9.4.1.
+
+The resulting local artifact is `artifacts/real-estate-preview-arm64.apk` (about 36 MB), with checksum in `artifacts/SHA256SUMS`. APK signature verification passed. Manifest inspection confirms the separate preview package `com.faaady.realestateapp.preview`, display name Real Estate Preview, minimum Android API 24, and ARM64 native libraries. It uses a test signing certificate and bundles JavaScript; it is a standalone read-only demo, not a production-signed store release. The final incremental native rebuild also passed after the dependency patch, client logging cleanup and API URL fallback correction. No physical-device runtime verification or GitHub-hosted workflow execution is claimed.
