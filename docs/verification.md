@@ -1,5 +1,10 @@
 # Verification and remaining release steps
 
+## Native portability regression
+
+The first actual iOS GitHub run exposed a macOS module-resolution collision between the `ListingFields.jsx` component and the `listingFields.js` helper. Linux lint/bundling had passed, but macOS selected the helper when resolving the component name without an extension. The helper is now `listingFormData.js`; a new repository scan first reproduced the collision, then passed after the rename. The full local check now passes145 tests (124 API +21 tooling), with the browser workflow separately verified. The iOS workflow is rerun against the fix; no lint suppression or test skip is used.
+
+
 ## GitHub verification
 
 [Verify application passed on GitHub](https://github.com/iTzFady/Real-Estate-Project/actions/runs/46984252018) for the implementation revision, including Node22 install, lint,144 tests, Android/iOS JavaScript exports, the committed Chromium guest workflow and dependency audit. The application is presented as Real Estate: `/welcome`, property-focused copy, compact account/workspace controls and normal app/build names. Browser assertions verify no portfolio/demo branding appears in product screens. Native store signing and actual hosted deployment still require the documented provider setup.

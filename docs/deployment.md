@@ -136,7 +136,7 @@ If using EAS cloud simulator builds instead of GitHub native simulator builds, c
 
 ## Local evidence
 
-The final local check passes144 tests, the committed Chromium application walkthrough passes, and all five workflow definitions pass actionlint. The standalone test-signed ARM64 APK was rebuilt and its signature/checksum verified. Android and iOS JavaScript exports passed. These results do not claim that a GitHub macOS/Xcode job or provider deployment has already run; use the first real workflow logs after account setup to verify those external integrations.
+The final local check passes145 tests, the committed Chromium application walkthrough passes, and all five workflow definitions pass actionlint. The standalone test-signed ARM64 APK was rebuilt and its signature/checksum verified. Android and iOS JavaScript exports passed. These results do not claim that a GitHub macOS/Xcode job or provider deployment has already run; use the first real workflow logs after account setup to verify those external integrations.
 
 ## Verification limits and references
 
