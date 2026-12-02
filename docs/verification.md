@@ -1,5 +1,10 @@
 # Verification and remaining release steps
 
+## GitHub verification
+
+[Verify application passed on GitHub](https://github.com/iTzFady/Real-Estate-Project/actions/runs/46984252018) for the implementation revision, including Node22 install, lint,144 tests, Android/iOS JavaScript exports, the committed Chromium guest workflow and dependency audit. The application is presented as Real Estate: `/welcome`, property-focused copy, compact account/workspace controls and normal app/build names. Browser assertions verify no portfolio/demo branding appears in product screens. Native store signing and actual hosted deployment still require the documented provider setup.
+
+
 ## Portfolio completion verification
 
 The final root check passes144 tests (124 API/account/catalog/showcase +20 tooling), zero skipped, and the committed browser walkthrough passes separately. The connected fictional showcase adds22 HTTP/database regression cases for five identities, temporary expiry/revocation, real/demo and cross-visitor isolation, non-admin reviewer permissions, normalized account-mail blocking, sample-country boundaries, listing/upload/mutation budgets, session capacity/rate limits, concurrent starts and scoped record/file cleanup. Eight deployment helper tests cover exact revisions, provider failures, separate signed-build API origins, Netlify promotion and a temporary-session/photo-write smoke gate. Two local launcher tests cover connected flags and explicit LAN/secret configuration. An additional account test proves showcase-only cannot send already-queued ordinary account mail. The rate-limit test freezes its clock and explicitly checks next-hour renewal, avoiding a false failure observed at the actual hour rollover.
