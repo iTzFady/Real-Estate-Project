@@ -5,7 +5,7 @@ import * as ImagePicker from "expo-image-picker";
 import { useApi } from "@/hooks/useApi";
 import s from "@/theme/marketplaceStyles";
 import { Action, Feedback, errorMessage } from "./Primitives";
-import { initialFields, listingPayload } from "./listingFields";
+import { initialFields, listingPayload } from "./listingFormData";
 import ListingFields from "./ListingFields";
 import PublicationPanel from "./PublicationPanel";
 import ListingPhotos from "./ListingPhotos";
