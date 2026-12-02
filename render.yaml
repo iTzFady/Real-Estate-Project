@@ -1,0 +1,34 @@
+# Paid persistent API service; MongoDB Atlas is provisioned separately.
+# GitHub orchestrates verified-SHA deployments, so Render Git auto-deploy is off.
+services:
+  - type: web
+    name: real-estate-api
+    runtime: docker
+    plan: 0.5c-512mb
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    autoDeployTrigger: "off"
+    healthCheckPath: /health
+    disk:
+      name: app-uploads
+      mountPath: /srv/uploads
+      sizeGB: 2
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: UPLOAD_DIR
+        value: /srv/uploads
+      - key: SHOWCASE_ENABLED
+        value: "true"
+      - key: SHOWCASE_ONLY
+        value: "true"
+      - key: MARKETPLACE_COUNTRIES
+        value: EG,DE
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AUTH_RATE_LIMIT_MAX
+        value: "100"
+      - key: MONGO_URL
+        sync: false
+      - key: CLIENT_URL
+        sync: false

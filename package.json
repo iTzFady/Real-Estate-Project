@@ -1,0 +1,39 @@
+{
+  "name": "real-estate-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,mobile \"npm run dev:api\" \"npm run dev:mobile\"",
+    "dev:api": "npm run dev --workspace @real-estate/api",
+    "dev:mobile": "npm run start --workspace @real-estate/mobile --",
+    "android": "npm run android --workspace @real-estate/mobile",
+    "ios": "npm run ios --workspace @real-estate/mobile",
+    "web": "npm run web --workspace @real-estate/mobile",
+    "test": "node --test scripts/*.test.cjs && npm test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "check": "npm run lint && npm test",
+    "build:mobile": "npm run build --workspace @real-estate/mobile",
+    "build:web": "npm run build:web --workspace @real-estate/mobile",
+    "test:e2e": "playwright test",
+    "dev:guest": "node scripts/guest-dev.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "concurrently": "^9.2.1",
+    "expo-router": "~58.0.33"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.1"
+    }
+  }
+}

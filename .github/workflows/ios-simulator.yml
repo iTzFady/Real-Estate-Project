@@ -1,0 +1,93 @@
+name: iOS simulator app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "apps/mobile/**"
+      - "scripts/**"
+      - "package*.json"
+      - ".github/workflows/ios-simulator.yml"
+permissions:
+  contents: read
+concurrency:
+  group: ios-simulator-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      APP_VARIANT: preview
+      CI: "1"
+      EXPO_PUBLIC_API_URL: ${{ vars.PREVIEW_API_URL }}
+      RCT_NO_LAUNCH_PACKAGER: "1"
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Choose connected showcase or offline catalog
+        run: |
+          if [ -z "$EXPO_PUBLIC_API_URL" ]; then
+            echo 'EXPO_PUBLIC_DEMO_MODE=true' >> "$GITHUB_ENV"
+            echo 'EXPO_PUBLIC_SHOWCASE_MODE=false' >> "$GITHUB_ENV"
+          else
+            echo 'EXPO_PUBLIC_DEMO_MODE=false' >> "$GITHUB_ENV"
+            echo 'EXPO_PUBLIC_SHOWCASE_MODE=true' >> "$GITHUB_ENV"
+            node scripts/check-backend.cjs
+          fi
+      - name: Select newest stable installed Xcode
+        run: |
+          XCODE_APP="$(python3 - <<'PY'
+          from pathlib import Path
+          import re
+          apps = [p for p in Path('/Applications').glob('Xcode_*.app') if re.fullmatch(r'Xcode_\d+(?:\.\d+)*\.app', p.name)]
+          if not apps:
+              raise SystemExit('No versioned Xcode found on this runner')
+          chosen = max(apps, key=lambda p: tuple(map(int, re.findall(r'\d+', p.name))))
+          if tuple(map(int, re.findall(r'\d+', chosen.name))) < (26, 4):
+              raise SystemExit('Expo SDK58 requires Xcode26.4 or newer')
+          print(chosen)
+          PY
+          )"
+          sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+      - run: npm ci
+      - run: npm run check
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Generate iOS native project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform ios --no-install
+      - name: Install native dependencies
+        working-directory: apps/mobile/ios
+        run: pod install
+      - name: Build unsigned ARM64 simulator app
+        run: |
+          IOS_WORKSPACE="$(find apps/mobile/ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
+          test -n "$IOS_WORKSPACE"
+          IOS_SCHEME="$(basename "$IOS_WORKSPACE" .xcworkspace)"
+          xcodebuild -workspace "$IOS_WORKSPACE" -scheme "$IOS_SCHEME" \
+            -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/real-estate-ios" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
+      - name: Package simulator download
+        run: |
+          IOS_APP="$(find "$RUNNER_TEMP/real-estate-ios/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$IOS_APP"
+          mkdir -p artifacts
+          ditto -c -k --sequesterRsrc --keepParent "$IOS_APP" artifacts/real-estate-ios-simulator.zip
+          (cd artifacts && shasum -a 256 real-estate-ios-simulator.zip > SHA256SUMS)
+          cp docs/tester-guide.md artifacts/README.md
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ios-simulator-${{ github.run_number }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
+      - name: Explain simulator install
+        run: |
+          printf '%s\n' '### iOS simulator app ready' 'Download the artifact and unzip the app archive. On an Apple Silicon Mac with Xcode, boot an iOS simulator and drag the `.app` into it (or use `xcrun simctl install booted /path/to/app.app`).' 'This unsigned ARM64 artifact does not install on an iPhone. Use the signed EAS workflow and TestFlight for physical iPhones.' >> "$GITHUB_STEP_SUMMARY"

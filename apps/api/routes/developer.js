@@ -1,0 +1,12 @@
+const router = require("express").Router();
+const auth = require("../middleware/auth");
+const admin = require("../middleware/admin");
+const { upload } = require("../lib/uploads");
+const controller = require("../controllers/developerController");
+router.use(auth);
+router.post("/create", admin, ...upload("developers", "logo"), controller.create);
+router.get("/list", controller.list);
+router.get("/list/:id", controller.get);
+router.post("/update/:id", admin, ...upload("developers", "logo"), controller.update);
+router.delete("/delete/:id", admin, controller.remove);
+module.exports = router;
