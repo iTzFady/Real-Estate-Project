@@ -1,0 +1,159 @@
+const { test, expect } = require("@playwright/test");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const root = path.resolve(__dirname, "..");
+const visibleButton = (page, name) =>
+  page.getByRole("button", { name, exact: true }).filter({ visible: true });
+const visibleText = (page, value) =>
+  page.getByText(value, { exact: true }).filter({ visible: true });
+const field = (page, name) => page.getByLabel(name, { exact: true }).filter({ visible: true });
+async function role(page, label) {
+  await visibleButton(page, "Switch workspace").click();
+  await page
+    .getByRole("radio", { name: `Workspace role: ${label}`, exact: true })
+    .filter({ visible: true })
+    .click();
+  await expect(page).toHaveURL(/\/(workspace|marketplace)$/);
+}
+async function screenshot(page, name) {
+  const directory =
+    process.env.UPDATE_APP_SCREENSHOTS === "true"
+      ? path.join(root, "docs/images")
+      : path.join(root, "artifacts/screenshots");
+  await fs.mkdir(directory, { recursive: true });
+  await page.screenshot({ path: path.join(directory, `${name}.png`), fullPage: true });
+}
+
+test("guest can browse, inquire, manage leads, review agencies and reset a workspace", async ({
+  page,
+  browser,
+}) => {
+  const errors = [],
+    failedApi = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (["error", "warning"].includes(message.type())) errors.push(message.text());
+  });
+  page.on("response", (response) => {
+    if (response.url().includes(":39021/api/") && response.status() >= 400)
+      failedApi.push(response.status());
+  });
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/welcome$/);
+  const start = visibleButton(page, "Explore properties");
+  await expect(start).toBeVisible();
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      .toBe(true);
+    const bounds = await start.boundingBox();
+    expect(bounds.y + bounds.height).toBeLessThan(1000);
+  }
+  await expect(
+    page
+      .getByText(/\b(portfolio|recruiter|demo|showcase|fictional|sample)\b/i)
+      .filter({ visible: true }),
+  ).toHaveCount(0);
+  await screenshot(page, "welcome");
+  await start.click();
+  await expect(visibleText(page, "Property marketplace")).toBeVisible();
+  await expect(
+    page
+      .getByText(/\b(portfolio|recruiter|demo|showcase|fictional|sample)\b/i)
+      .filter({ visible: true }),
+  ).toHaveCount(0);
+  await visibleButton(page, "Switch workspace").click();
+  await expect(
+    page.getByRole("radio", { name: /^Workspace role:/ }).filter({ visible: true }),
+  ).toHaveCount(5);
+  await expect(visibleButton(page, "View listing")).toHaveCount(6);
+  await screenshot(page, "marketplace");
+
+  const secondContext = await browser.newContext();
+  const second = await secondContext.newPage();
+  await second.goto("http://127.0.0.1:4173/");
+  await visibleButton(second, "Explore properties").click();
+  await expect(visibleButton(second, "View listing")).toHaveCount(6);
+
+  // Filter to a Cairo rental with no seeded inquiry, then send a real isolated API inquiry.
+  await field(page, "Country code").fill("EG");
+  await page
+    .getByRole("radio", { name: "Offer: For rent", exact: true })
+    .filter({ visible: true })
+    .click();
+  await visibleButton(page, "Search properties").click();
+  await expect(visibleButton(page, "View listing")).toHaveCount(1);
+  await visibleButton(page, "View listing").click();
+  await field(page, "Your message").fill("Could we arrange a viewing next week?");
+  await visibleButton(page, "Send inquiry").click();
+  await expect(
+    page.getByText(/Your inquiry is with the agency/).filter({ visible: true }),
+  ).toBeVisible();
+  await role(page, "Egypt agency owner");
+  await page
+    .getByRole("radio", { name: "Agency workspace section: Leads", exact: true })
+    .filter({ visible: true })
+    .click();
+  await expect(visibleText(page, "Could we arrange a viewing next week?")).toBeVisible();
+  const lead = page
+    .getByText("Could we arrange a viewing next week?", { exact: true })
+    .filter({ visible: true })
+    .locator("..");
+  await lead.getByRole("radio", { name: "Lead stage: contacted", exact: true }).click();
+  await lead
+    .getByLabel("Internal note", { exact: true })
+    .fill("Contact recorded; viewing to be arranged.");
+  await lead.getByRole("button", { name: "Save lead update", exact: true }).click();
+  await expect(visibleText(page, "Contact recorded; viewing to be arranged.")).toBeVisible();
+
+  await role(second, "Egypt agency owner");
+  await second
+    .getByRole("radio", { name: "Agency workspace section: Leads", exact: true })
+    .filter({ visible: true })
+    .click();
+  await expect(visibleText(second, "Could we arrange a viewing next week?")).toHaveCount(0);
+
+  await role(page, "Buyer");
+  await page.goto("/workspace");
+  await field(page, "Agency name").fill("Cedar Homes");
+  await field(page, "Agency country code").fill("EG");
+  await visibleButton(page, "Request agency approval").click();
+  await expect(visibleText(page, "Cedar Homes")).toBeVisible();
+  await role(page, "Agency reviewer");
+  await page
+    .getByRole("radio", { name: "Workspace: Agency approvals", exact: true })
+    .filter({ visible: true })
+    .click();
+  await expect(visibleText(page, "Cedar Homes")).toBeVisible();
+  await visibleButton(page, "Activate reviewed agency").click();
+  await expect(visibleText(page, "No agencies are awaiting review.")).toBeVisible();
+  await role(page, "Germany agency owner");
+  await expect(visibleText(page, "Berlin Living")).toBeVisible();
+  await role(page, "Egypt agency agent");
+  await expect(
+    page
+      .getByRole("radio", { name: "Agency workspace section: Team", exact: true })
+      .filter({ visible: true }),
+  ).toHaveCount(0);
+
+  await visibleButton(page, "Switch workspace").click();
+  await visibleButton(page, "Reset workspace").click();
+  await visibleButton(page, "Confirm workspace reset").click();
+  await expect(visibleText(page, "Property marketplace")).toBeVisible();
+  await expect(visibleButton(page, "View listing")).toHaveCount(6);
+  await role(page, "Egypt agency owner");
+  await page
+    .getByRole("radio", { name: "Agency workspace section: Leads", exact: true })
+    .filter({ visible: true })
+    .click();
+  await expect(visibleText(page, "Could we arrange a viewing next week?")).toHaveCount(0);
+  await visibleButton(page, "Switch workspace").click();
+  await visibleButton(page, "Sign out").click();
+  await visibleButton(page, "Confirm sign out").click();
+  await expect(page).toHaveURL(/\/welcome$/);
+  await expect(visibleButton(page, "Explore properties")).toBeVisible();
+  await secondContext.close();
+  expect(errors).toEqual([]);
+  expect(failedApi).toEqual([]);
+});

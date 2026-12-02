@@ -1,0 +1,97 @@
+name: Deploy web and API
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Verify application]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: application-deploy
+  cancel-in-progress: false
+jobs:
+  setup-note:
+    if: vars.ENABLE_AUTO_DEPLOY != 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'Automatic deployments are disabled. Follow docs/deployment.md, then set ENABLE_AUTO_DEPLOY=true.' >> "$GITHUB_STEP_SUMMARY"
+  deploy:
+    if: >-
+      vars.ENABLE_AUTO_DEPLOY == 'true' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == github.event.repository.default_branch))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: deployment
+    env:
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      EXPO_PUBLIC_API_URL: ${{ vars.APP_API_URL }}
+      APP_WEB_URL: ${{ vars.APP_WEB_URL }}
+      RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+      NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+      EXPO_PUBLIC_SHOWCASE_MODE: "true"
+      EXPO_PUBLIC_DEMO_MODE: "false"
+      APP_VARIANT: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Ignore superseded commits
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LATEST_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
+          if [ "$LATEST_SHA" = "$DEPLOY_SHA" ]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'current=false' >> "$GITHUB_OUTPUT"
+            echo 'A newer default-branch commit exists; this older verified revision will not deploy.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.revision.outputs.current == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.revision.outputs.current == 'true'
+        run: npm ci
+      - name: Verify release before either deployment
+        if: steps.revision.outputs.current == 'true'
+        run: |
+          npm run check
+          npm audit --audit-level=high
+          node scripts/release-config.cjs
+          npm run build:web
+      - name: Package public web assets
+        env:
+          WEB_ARCHIVE: ${{ runner.temp }}/application-web.zip
+        if: steps.revision.outputs.current == 'true'
+        run: |
+          cp deploy/netlify/_redirects deploy/netlify/_headers apps/mobile/dist/
+          node -e 'require("node:fs").writeFileSync("apps/mobile/dist/release.json", JSON.stringify({revision:process.env.DEPLOY_SHA,mode:"showcase"}))'
+          (cd apps/mobile/dist && zip -q -r "$WEB_ARCHIVE" .)
+          echo "WEB_ARCHIVE=$WEB_ARCHIVE" >> "$GITHUB_ENV"
+      - name: Deploy exact revision to Render and wait for health
+        if: steps.revision.outputs.current == 'true'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/deploy-application.cjs backend
+      - name: Deploy prepared web to Netlify after API readiness
+        if: steps.revision.outputs.current == 'true'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/deploy-application.cjs web
+      - uses: actions/upload-artifact@v4
+        if: steps.revision.outputs.current == 'true' && success()
+        with:
+          name: application-web-${{ github.run_number }}
+          path: ${{ runner.temp }}/application-web.zip
+          retention-days: 14
+          if-no-files-found: error
