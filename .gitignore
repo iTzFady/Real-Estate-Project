@@ -23,3 +23,6 @@ artifacts/
 *.ipa
 *.app/
 signed-artifacts/
+
+/public/
+.vercel/

@@ -16,7 +16,8 @@ function createApp() {
   const settings = config();
   const app = express();
   app.disable("x-powered-by");
-  app.set("trust proxy", settings.trustProxy);
+  // Vercel overwrites X-Forwarded-For; classic local/container hosts retain explicit CIDR trust.
+  app.set("trust proxy", process.env.VERCEL === "1" ? 1 : settings.trustProxy);
   app.use((req, res, next) => {
     req.requestId = randomUUID();
     res.setHeader("X-Request-ID", req.requestId);
@@ -53,14 +54,28 @@ function createApp() {
   app.use("/api/project", projectRoutes);
   app.use("/api/unit", unitRoutes);
   app.use("/api/zone", zoneRoutes);
+  app.get("/internal/maintenance", async (req, res) => {
+    const expected = process.env.CRON_SECRET;
+    const supplied = req.get("Authorization") || "";
+    const target = Buffer.from(`Bearer ${expected || ""}`);
+    const candidate = Buffer.from(supplied);
+    const { timingSafeEqual } = require("node:crypto");
+    if (!expected || candidate.length !== target.length || !timingSafeEqual(candidate, target))
+      return res.status(401).json({ message: "Unauthorized" });
+    res.setHeader("Cache-Control", "no-store");
+    await require("./services/showcase").cleanupExpired(process.env.VERCEL === "1" ? 3 : 50);
+    res.json({ status: "ok" });
+  });
   app.get("/health", (req, res) => {
     const ready = mongoose.connection.readyState === 1;
-    res
-      .status(ready ? 200 : 503)
-      .json({
-        status: ready ? "ok" : "unavailable",
-        revision: process.env.RENDER_GIT_COMMIT || process.env.APP_REVISION || null,
-      });
+    res.status(ready ? 200 : 503).json({
+      status: ready ? "ok" : "unavailable",
+      revision:
+        process.env.APP_REVISION ||
+        process.env.VERCEL_GIT_COMMIT_SHA ||
+        process.env.RENDER_GIT_COMMIT ||
+        null,
+    });
   });
   app.use((req, res) => res.status(404).json({ message: "Route not found" }));
   app.use((err, req, res, next) => {

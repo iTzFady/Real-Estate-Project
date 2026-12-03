@@ -18,7 +18,13 @@ function signature(buffer, type) {
 function upload(folder, field) {
   const receive = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: (process.env.VERCEL === "1" ? 3 : 5) * 1024 * 1024, files: 1, fields: 20, fieldSize: 10000, parts: 21 },
+    limits: {
+      fileSize: (process.env.VERCEL === "1" ? 3 : 5) * 1024 * 1024,
+      files: 1,
+      fields: 20,
+      fieldSize: 10000,
+      parts: 21,
+    },
     fileFilter(req, file, cb) {
       if (!types[file.mimetype])
         return cb(Object.assign(new Error("Use a JPEG, PNG or WebP image"), { status: 400 }));
@@ -40,7 +46,11 @@ function upload(folder, field) {
         const name = `${randomUUID()}.${types[req.file.mimetype]}`;
         if (remote()) {
           const publicId = `real-estate/${scopedFolder}/${name.replace(/\.[^.]+$/, "")}`;
-          const reservation = { publicId, showcaseSession: req.user?.showcaseSession || null, pendingUntil: new Date(Date.now() + 60000) };
+          const reservation = {
+            publicId,
+            showcaseSession: req.user?.showcaseSession || null,
+            pendingUntil: new Date(Date.now() + 60000),
+          };
           if (req.user?.showcaseSession) {
             await require("mongoose").connection.transaction(async (session) => {
               await require("../services/showcase").budget(req.user, session, "uploadsUsed", 20);
@@ -72,7 +82,9 @@ async function cleanup(file) {
     try {
       await cloud.destroy(file.publicId);
       await Asset.deleteOne({ publicId: file.publicId });
-    } catch { console.error(JSON.stringify({ event: "upload_cleanup_failed" })); }
+    } catch {
+      console.error(JSON.stringify({ event: "upload_cleanup_failed" }));
+    }
     return;
   }
   if (!file?.path) return;
@@ -87,14 +99,20 @@ async function cleanupSession(sessionId) {
   const assets = await Asset.find({ showcaseSession: sessionId });
   for (const asset of assets) {
     if (asset.pendingUntil && asset.pendingUntil > new Date())
-      throw Object.assign(new Error("Photo upload is still finishing. Please try again."), { status: 409 });
+      throw Object.assign(new Error("Photo upload is still finishing. Please try again."), {
+        status: 409,
+      });
     await cloud.destroy(asset.publicId);
     await Asset.deleteOne({ _id: asset._id });
   }
-  if (!remote()) await fs.rm(path.join(root, "showcase", String(sessionId)), { recursive: true, force: true });
+  if (!remote())
+    await fs.rm(path.join(root, "showcase", String(sessionId)), { recursive: true, force: true });
 }
 async function verifyStorage() {
-  if (remote()) { cloud.credentials(); return; }
+  if (remote()) {
+    cloud.credentials();
+    return;
+  }
   const probe = path.join(root, `.write-check-${randomUUID()}`);
   try {
     await fs.mkdir(root, { recursive: true });
