@@ -1,5 +1,11 @@
 # Verification and remaining release steps
 
+Current public deployment: `51eb4b68d1cb2b56ce77cc2e77caf343de35ade2`. The web release record and API health endpoint both report this revision. Production Chromium verification passed the landing-to-web navigation, guest session, filtered property search, inquiry submission, agency inbox, and sign-out/session cleanup with no browser or HTTP errors. CORS preflights allow the production origin and the explicitly configured preview origin; unrelated origins receive no allow-origin header.
+
+Android release `android-47208711928` is public and marked Latest, with `real-estate.apk` and `SHA256SUMS`. GitHub reports the same APK SHA-256 as the build checksum. The APK uses the documented test signing key. Automatic web/API delivery still requires the deployment environment secret `VERCEL_TOKEN` and repository variable `ENABLE_AUTO_DEPLOY=true`.
+
+The sections below are a chronological verification history. Earlier connectivity and setup blockers have been resolved where superseded by the current results above.
+
 ## Connected API and Android delivery
 
 After Atlas network access was corrected, the public API returned200. A real hosted smoke test passed all five guest roles, six listings, an owner role switch, an actual Cloudinary photo upload and session/file cleanup. Android public publishing now creates a normal release marked Latest, with APK and checksum assets; reruns also promote an existing prerelease. The landing uses the stable GitHub APK download URL and keeps its web link at `/welcome`. Local checks pass165 tests and three browser scenarios, including platform-link assertions.
