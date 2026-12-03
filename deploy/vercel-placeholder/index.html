@@ -1,14 +1,349 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  /><title>Real Estate setup</title>
-  <main style="font: 18px system-ui; max-width: 640px; margin: 15vh auto; padding: 24px">
-    <h1>Real Estate</h1>
-    <p>
-      This site is ready for its first verified GitHub deployment. Follow the repository’s
-      deployment guide to connect the application.
-    </p>
-  </main>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="real-estate-page" content="landing" />
+    <meta name="theme-color" content="#172d46" />
+    <title>Real Estate — Find a place for what’s next</title>
+    <meta
+      name="description"
+      content="A clearer way to find your next home. Explore properties, connect with agencies, and keep the conversation moving with Real Estate."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Real Estate — Find a place for what’s next" />
+    <meta
+      property="og:description"
+      content="Discover a place to call your own. Property search and agency conversations, together."
+    />
+    <meta property="og:image" content="/landing/assets/home.jpg" />
+    <link rel="icon" href="/landing/assets/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/landing/assets/manrope-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/landing/styles.css" />
+    <script src="/landing/main.js" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip-link button-md" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <nav aria-label="Main navigation" class="navigation">
+        <a class="brand title-2" href="/" aria-label="Real Estate home" aria-current="page"
+          ><span class="brand-mark"
+            ><img src="/landing/assets/mark.svg" width="36" height="36" alt="" /></span
+          >Real Estate<span class="brand-period">.</span></a
+        >
+        <div class="desktop-links title-4">
+          <a href="#experience">The experience</a><a href="#agencies">For agencies</a
+          ><a href="#questions">Questions</a>
+        </div>
+        <a class="button button-small button-sm header-cta" href="#experience" data-app-link
+          >Explore properties <span aria-hidden="true">↗</span></a
+        >
+        <button
+          class="menu-toggle"
+          aria-label="Open navigation"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <span></span><span></span>
+        </button>
+      </nav>
+    </header>
+    <dialog id="mobile-menu" class="mobile-menu" aria-label="Navigation">
+      <div class="mobile-menu-header">
+        <span class="title-2">Real Estate.</span
+        ><button class="menu-close button-md" aria-label="Close navigation">
+          Close <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <nav aria-label="Mobile navigation">
+        <a class="heading-3" href="#experience">The experience</a
+        ><a class="heading-3" href="#agencies">For agencies</a
+        ><a class="heading-3" href="#questions">Questions</a
+        ><a class="button button-md" href="#experience" data-app-link
+          >Explore properties <span aria-hidden="true">↗</span></a
+        >
+      </nav>
+      <p class="caption-2">A place for your next chapter.</p>
+    </dialog>
+    <main id="main" tabindex="-1">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow caption-3">
+            <span class="small-line" aria-hidden="true"></span> Your next chapter starts here
+          </p>
+          <h1 id="hero-title" class="heading-1">
+            Find a place<br />for what’s <span class="text-blue">next.</span>
+          </h1>
+          <p class="hero-description body-3">
+            A first home. A fresh start. A little more room.<br class="desktop-break" />
+            Discover properties and connect with the people who can help you move forward.
+          </p>
+          <a class="button button-md hero-cta" href="#experience" data-app-link
+            >Explore properties <span class="button-arrow" aria-hidden="true">↗</span></a
+          >
+          <div class="hero-notes caption-2">
+            <span
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>Buy or
+              rent</span
+            ><span
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>Connect
+              with agencies</span
+            >
+          </div>
+        </div>
+        <figure class="hero-visual">
+          <a class="photo-frame" href="#experience" data-app-link aria-label="Explore properties"
+            ><img
+              class="hero-photo"
+              src="/landing/assets/home.jpg"
+              width="1024"
+              height="683"
+              alt="A sunlit home opening onto a garden and swimming pool"
+              fetchpriority="high"
+            /><span class="photo-label caption-3">Room to imagine more.</span
+            ><span class="photo-corner" aria-hidden="true">↗</span></a
+          >
+          <figcaption class="photo-caption caption-2">
+            <span>Somewhere you can picture yourself.</span
+            ><span aria-hidden="true">01 / A new beginning</span>
+          </figcaption>
+        </figure>
+      </section>
+      <div class="intent-strip">
+        <div class="wrap intent-inner">
+          <p class="title-3">Your place. Your pace.</p>
+          <div class="intent-items caption-1">
+            <span>Homes to buy</span><span>Spaces to rent</span
+            ><span>Conversations that move you forward</span>
+          </div>
+        </div>
+      </div>
+      <section id="experience" class="section wrap experience" aria-labelledby="experience-title">
+        <div class="section-intro reveal">
+          <p class="eyebrow caption-3">Less searching. More finding.</p>
+          <h2 id="experience-title" class="heading-2">
+            The details you need.<br />The space to decide.
+          </h2>
+          <p class="body-3">
+            Move from a place that catches your eye to a conversation that brings it closer.
+          </p>
+        </div>
+        <div class="benefits">
+          <article class="benefit reveal">
+            <div class="benefit-top">
+              <span class="benefit-number caption-2">01</span
+              ><svg viewBox="0 0 32 32" aria-hidden="true">
+                <circle cx="14" cy="14" r="8" />
+                <path d="m20 20 7 7" />
+              </svg>
+            </div>
+            <h3 class="heading-6">Find your kind of place.</h3>
+            <p class="body-3">
+              Narrow your search by location, sale or rent, and currency. Keep the choices relevant
+              to your next move.
+            </p>
+          </article>
+          <article class="benefit reveal">
+            <div class="benefit-top">
+              <span class="benefit-number caption-2">02</span
+              ><svg viewBox="0 0 32 32" aria-hidden="true">
+                <rect x="5" y="5" width="22" height="22" rx="2" />
+                <path d="M11 5v6M21 5v6M5 15h22M11 21h4" />
+              </svg>
+            </div>
+            <h3 class="heading-6">See the bigger picture.</h3>
+            <p class="body-3">
+              Photos, asking prices, property details and the listing agency, together so you can
+              compare with context.
+            </p>
+          </article>
+          <article class="benefit reveal">
+            <div class="benefit-top">
+              <span class="benefit-number caption-2">03</span
+              ><svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M27 15a10 10 0 0 1-10 10h-5l-7 3 2-7a10 10 0 1 1 20-6Z" />
+                <path d="M11 14h10M11 19h6" />
+              </svg>
+            </div>
+            <h3 class="heading-6">Start a real conversation.</h3>
+            <p class="body-3">
+              Send an inquiry to the listing agency and follow its progress. Your next step stays
+              connected to the property.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="statement-section" aria-label="Our approach">
+        <div class="wrap statement-inner">
+          <p class="caption-3 eyebrow">Built around your next move</p>
+          <p class="heading-2 statement" aria-label="More than a search. A way forward.">
+            <span class="statement-word">More</span> <span class="statement-word">than</span>
+            <span class="statement-word">a</span> <span class="statement-word">search.</span
+            ><br /><span class="statement-word">A</span> <span class="statement-word">way</span>
+            <span class="statement-word">forward.</span>
+          </p>
+          <span class="statement-arrow" aria-hidden="true">↗</span>
+        </div>
+      </section>
+      <section class="section wrap journey" aria-labelledby="journey-title">
+        <div class="section-intro reveal">
+          <p class="eyebrow caption-3">From a first look to a next step</p>
+          <h2 id="journey-title" class="heading-2">Make the move<br />at your own pace.</h2>
+        </div>
+        <ol class="steps">
+          <li class="reveal">
+            <span class="step-dot caption-3">1</span>
+            <div>
+              <h3 class="heading-6">Explore the possibilities</h3>
+              <p class="body-3">
+                Browse the marketplace and open the properties that feel right for you.
+              </p>
+            </div>
+          </li>
+          <li class="reveal">
+            <span class="step-dot caption-3">2</span>
+            <div>
+              <h3 class="heading-6">Take a closer look</h3>
+              <p class="body-3">
+                Review the photos, location, asking price and details before making an inquiry.
+              </p>
+            </div>
+          </li>
+          <li class="reveal">
+            <span class="step-dot caption-3">3</span>
+            <div>
+              <h3 class="heading-6">Connect with the agency</h3>
+              <p class="body-3">
+                Ask your questions and discuss a viewing. The agency confirms the arrangements with
+                you.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <section id="agencies" class="workspace-section" aria-labelledby="workspace-title">
+        <div class="wrap workspace-grid">
+          <div class="workspace-copy reveal">
+            <p class="eyebrow caption-3">For the people behind the properties</p>
+            <h2 id="workspace-title" class="heading-2">
+              Good conversations.<br />Better follow through.
+            </h2>
+            <p class="body-3">
+              Give your team a shared place to manage listings, organize inquiries and keep the next
+              step clear.
+            </p>
+            <ul class="workspace-features body-2">
+              <li>Property listings, from draft to published</li>
+              <li>Private agency workspaces and team roles</li>
+              <li>Lead assignments, notes and viewing follow ups</li>
+            </ul>
+            <a class="button button-md" href="#experience" data-app-link
+              >Explore properties <span aria-hidden="true">↗</span></a
+            >
+          </div>
+          <figure class="app-preview reveal">
+            <div class="preview-toolbar caption-3">
+              <span class="window-dots" aria-hidden="true">● ● ●</span
+              ><span>Real Estate / Property marketplace</span><span aria-hidden="true">↗</span>
+            </div>
+            <img
+              src="/landing/assets/marketplace.png"
+              width="1440"
+              height="1000"
+              alt="Real Estate application showing a property marketplace with location filters and listing cards"
+              loading="lazy"
+            />
+            <figcaption class="caption-2">One marketplace. Connected agency workspaces.</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="questions" class="section wrap questions" aria-labelledby="questions-title">
+        <div class="section-intro reveal">
+          <p class="eyebrow caption-3">A little clarity before you begin</p>
+          <h2 id="questions-title" class="heading-2">Good questions.<br />Clear answers.</h2>
+        </div>
+        <div class="faq-list reveal">
+          <details>
+            <summary class="title-3">
+              Can I look for a property to buy or rent?<span aria-hidden="true">+</span>
+            </summary>
+            <p class="body-3">
+              Yes. The marketplace supports both sale and rental listings. Use the offer filter to
+              focus on the kind of move you have in mind.
+            </p>
+          </details>
+          <details>
+            <summary class="title-3">
+              How do I contact the listing agency?<span aria-hidden="true">+</span>
+            </summary>
+            <p class="body-3">
+              Open a property and send an inquiry from its detail page. The inquiry goes to the
+              agency responsible for that listing.
+            </p>
+          </details>
+          <details>
+            <summary class="title-3">
+              Does an inquiry reserve a property or book a viewing?<span aria-hidden="true">+</span>
+            </summary>
+            <p class="body-3">
+              No. An inquiry starts a conversation. The agency must confirm availability and viewing
+              arrangements with you. Sending a message does not make a reservation or complete a
+              transaction.
+            </p>
+          </details>
+          <details>
+            <summary class="title-3">
+              Are asking prices converted between currencies?<span aria-hidden="true">+</span>
+            </summary>
+            <p class="body-3">
+              No. Each property shows its listed currency. Check the currency and rental period when
+              comparing properties.
+            </p>
+          </details>
+          <details>
+            <summary class="title-3">
+              Can an agency manage its own listings and inquiries?<span aria-hidden="true">+</span>
+            </summary>
+            <p class="body-3">
+              Yes. Agency owners and agents have a separate workspace for listings and customer
+              inquiries, with permissions based on their team role.
+            </p>
+          </details>
+          <details>
+            <summary class="title-3">
+              Can I use Real Estate on my phone?<span aria-hidden="true">+</span>
+            </summary>
+            <p class="body-3">
+              Yes. The web experience adapts to phones, tablets and desktop screens, so you can
+              browse and follow up from your browser.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section class="closing-section">
+        <div class="wrap closing-inner reveal">
+          <p class="eyebrow caption-3">Make room for what’s next</p>
+          <h2 class="heading-2">Your next chapter<br />deserves the right place.</h2>
+          <a class="button button-md button-light" href="#experience" data-app-link
+            >Explore properties <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="wrap footer">
+      <a class="brand title-2" href="/" aria-label="Real Estate home"
+        ><span class="brand-mark"
+          ><img src="/landing/assets/mark.svg" width="32" height="32" alt="" /></span
+        >Real Estate<span class="brand-period">.</span></a
+      >
+      <p class="caption-2">Homes. People. Possibilities.</p>
+      <a class="caption-1 back-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </footer>
+  </body>
 </html>
