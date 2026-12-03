@@ -719,4 +719,68 @@ describe("isolated guest workspaces", { concurrency: false }, () => {
     const visible = await marketplace("get", "/listings?country=FR", session.token).expect(200);
     assert.deepEqual(visible.body.data, []);
   });
+  it("stores photos remotely, isolates cleanup and retains failed or pending cleanup for retry", async () => {
+    const originalFetch = global.fetch;
+    process.env.UPLOAD_STORAGE = "cloudinary";
+    process.env.CLOUDINARY_CLOUD_NAME = "test-cloud";
+    process.env.CLOUDINARY_API_KEY = "1234";
+    process.env.CLOUDINARY_API_SECRET = "private-secret";
+    const deleted = [];
+    let failDestroy = false;
+    global.fetch = async (url, options) => {
+      const publicId = options.body.get("public_id");
+      if (url.endsWith("/destroy")) {
+        if (failDestroy) return Response.json({}, { status: 503 });
+        deleted.push(publicId);
+        return Response.json({ result: "ok" });
+      }
+      return Response.json({ public_id: publicId, secure_url: `https://res.cloudinary.com/test-cloud/image/upload/v1/${publicId}.png` });
+    };
+    const Asset = require("../models/UploadAsset");
+    const sessions = require("../services/showcase");
+    try {
+      const first = await start(), second = await start();
+      const owner = await switchRole(first, "egypt");
+      const agency = await ownAgency(owner.token);
+      const listing = (await marketplace("get", `/agencies/${agency._id}/listings`, owner.token)).body.data[0];
+      const route = `/agencies/${agency._id}/listings/${listing._id}/images`;
+      const uploaded = await marketplace("post", route, owner.token).field("version", String(listing.version)).attach("image", png, "test.png").expect(200);
+      assert.match(uploaded.body.images.at(-1), /^https:\/\/res.cloudinary.com\/test-cloud\//);
+      assert.equal(await Asset.countDocuments(), 1);
+      // A stale write deletes the new external file, preserving the committed one.
+      await marketplace("post", route, owner.token).field("version", String(listing.version)).attach("image", png, "stale.png").expect(409);
+      assert.equal(deleted.length, 1);
+      assert.equal(await Asset.countDocuments(), 1);
+      const id = (await User.findById(first.roles[0].id)).showcaseSession;
+      const otherId = (await User.findById(second.roles[0].id)).showcaseSession;
+      const pending = await Asset.create({ publicId: `real-estate/showcase/${id}/pending`, showcaseSession: id, pendingUntil: new Date(Date.now() + 60000) });
+      await assert.rejects(sessions.end(await User.findById(first.roles[0].id)));
+      assert.ok(await sessions.Session.findById(id));
+      await Asset.updateOne({ _id: pending._id }, { $set: { pendingUntil: new Date(0) } });
+      failDestroy = true;
+      await assert.rejects(sessions.cleanupExpired());
+      assert.ok(await sessions.Session.findById(id));
+      failDestroy = false;
+      await sessions.cleanupExpired();
+      assert.equal(await Asset.countDocuments({ showcaseSession: id }), 0);
+      assert.equal(await sessions.Session.findById(id), null);
+      assert.ok(await sessions.Session.findById(otherId));
+      assert.ok(deleted.every((publicId) => publicId.includes(String(id))));
+    } finally {
+      global.fetch = originalFetch;
+      delete process.env.UPLOAD_STORAGE;
+      delete process.env.CLOUDINARY_CLOUD_NAME;
+      delete process.env.CLOUDINARY_API_KEY;
+      delete process.env.CLOUDINARY_API_SECRET;
+    }
+  });
+  it("protects daily maintenance with the configured bearer secret", async () => {
+    process.env.CRON_SECRET = "maintenance-test-secret";
+    try {
+      await request(app).get("/internal/maintenance").expect(401);
+      await request(app).get("/internal/maintenance").set("Authorization", "Bearer wrong").expect(401);
+      await request(app).get("/internal/maintenance").set("Authorization", "Bearer maintenance-test-secret").expect(200);
+    } finally { delete process.env.CRON_SECRET; }
+  });
+
 });
