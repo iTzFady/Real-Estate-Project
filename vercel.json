@@ -4,11 +4,32 @@
   "installCommand": "npm ci --workspace @real-estate/api --include-workspace-root=false --omit=dev",
   "buildCommand": "node scripts/prepare-vercel-api.cjs",
   "outputDirectory": "public",
-  "functions": { "api/index.js": { "maxDuration": 60 } },
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60
+    }
+  },
   "rewrites": [
-    { "source": "/health", "destination": "/api/index" },
-    { "source": "/internal/:path*", "destination": "/api/index" },
-    { "source": "/api/:path*", "destination": "/api/index" }
+    {
+      "source": "/health",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/internal/:path*",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index"
+    }
   ],
-  "crons": [{ "path": "/internal/maintenance", "schedule": "0 3 * * *" }]
+  "crons": [
+    {
+      "path": "/internal/maintenance",
+      "schedule": "0 3 * * *"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }
