@@ -44,6 +44,8 @@ test("guest can browse, inquire, manage leads, review agencies and reset a works
       failedApi.push(response.status());
   });
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Find a place");
+  await page.locator(".hero-cta").click();
   await expect(page).toHaveURL(/\/welcome$/);
   const start = visibleButton(page, "Explore properties");
   await expect(start).toBeVisible();
@@ -77,7 +79,7 @@ test("guest can browse, inquire, manage leads, review agencies and reset a works
 
   const secondContext = await browser.newContext();
   const second = await secondContext.newPage();
-  await second.goto("http://127.0.0.1:4173/");
+  await second.goto("http://127.0.0.1:4173/welcome");
   await visibleButton(second, "Explore properties").click();
   await expect(visibleButton(second, "View listing")).toHaveCount(6);
 
@@ -197,4 +199,48 @@ test("remote listing photos render from their HTTPS image host", async ({ page }
       ),
     )
     .toBe(true);
+});
+
+test("landing navigation is responsive, keyboard accessible and respects reduced motion", async ({
+  page,
+}) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Find a place");
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      .toBe(true);
+    const bounds = await page.locator(".hero-cta").boundingBox();
+    expect(bounds.y + bounds.height).toBeLessThan(844);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const toggle = page.getByRole("button", { name: "Open navigation" });
+  await toggle.click();
+  await expect(page.getByRole("dialog", { name: "Navigation", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await page
+    .getByRole("navigation", { name: "Mobile navigation" })
+    .getByRole("link", { name: "Questions", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.locator("summary").first().click();
+  await expect(
+    page.getByText("Yes. The marketplace supports both sale and rental listings.", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.querySelector("h1")).animationName))
+    .toBe("none");
+  await expect(page.locator("html")).not.toHaveClass(/motion/);
+  expect(errors).toEqual([]);
 });

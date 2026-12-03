@@ -69,7 +69,7 @@ Follow [deployment setup](docs/deployment.md) once to configure MongoDB Atlas Fr
 
 A verified default-branch push updates the Vercel API, checks its exact revision and performs a temporary-session/photo-write smoke test, then publishes the matching web build on Vercel. Mobile updates build a standalone Android APK and an unsigned iOS simulator app on GitHub. Optional EAS workflows produce signed Android/iOS store builds; physical-iPhone distribution requires Apple signing/TestFlight setup.
 
-The hosted URL belongs to your configured Vercel web project. No cloud deployment or signed store submission is implied by local build results. Technical guest-data boundaries and account-based deployment requirements are documented separately from the application interface.
+The public root is the Real Estate landing page; **Explore properties** opens the application at `/welcome`. The landing page stays in place on later deployments. The hosted URL belongs to your configured Vercel web project. No cloud deployment or signed store submission is implied by local build results. Technical guest-data boundaries and account-based deployment requirements are documented separately from the application interface.
 
 ```mermaid
 flowchart LR

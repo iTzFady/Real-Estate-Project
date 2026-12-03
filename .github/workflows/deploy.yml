@@ -71,9 +71,7 @@ jobs:
           npm run build:web
       - name: Prepare Vercel static web deployment
         if: steps.revision.outputs.current == 'true'
-        run: |
-          cp deploy/vercel/web.json apps/mobile/dist/vercel.json
-          node -e 'require("node:fs").writeFileSync("apps/mobile/dist/release.json", JSON.stringify({revision:process.env.DEPLOY_SHA}))'
+        run: node scripts/prepare-web.cjs
       - name: Deploy API to Vercel and verify guest access and Cloudinary storage
         if: steps.revision.outputs.current == 'true'
         env:
