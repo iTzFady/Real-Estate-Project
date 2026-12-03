@@ -1,5 +1,7 @@
 # ADR 0004: Guest workspaces and verified-revision delivery
 
+Hosting amendment: [ADR 0005](0005-free-serverless-hosting.md) supersedes the Render/Netlify delivery choice below. Guest isolation decisions remain in force.
+
 ## Status
 
 Accepted. Hosting and signing require the maintainer's accounts.
