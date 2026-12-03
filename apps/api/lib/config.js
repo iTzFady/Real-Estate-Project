@@ -1,5 +1,18 @@
 function config(env = process.env) {
   const production = env.NODE_ENV === "production";
+  const storage = env.UPLOAD_STORAGE || "local";
+  if (!["local", "cloudinary"].includes(storage)) throw new Error("Invalid UPLOAD_STORAGE");
+  if (storage === "cloudinary") require("./cloudinary").credentials(env);
+  if (
+    env.VERCEL === "1" &&
+    (storage !== "cloudinary" ||
+      env.SHOWCASE_ONLY !== "true" ||
+      !env.CRON_SECRET ||
+      env.CRON_SECRET.length < 32)
+  )
+    throw new Error(
+      "Vercel requires Cloudinary, guest-only mode and a random CRON_SECRET of at least 32 characters",
+    );
   for (const name of ["SHOWCASE_ENABLED", "SHOWCASE_ONLY"]) {
     if (env[name] !== undefined && !["true", "false", ""].includes(env[name]))
       throw new Error(`${name} must be true or false`);
@@ -44,7 +57,7 @@ function config(env = process.env) {
     throw new Error("TRUST_PROXY must name trusted proxy addresses or subnets");
   if (production) {
     if (!origins.length) throw new Error("CLIENT_URL is required in production");
-    if (!env.UPLOAD_DIR?.startsWith("/"))
+    if (storage === "local" && !env.UPLOAD_DIR?.startsWith("/"))
       throw new Error("Production UPLOAD_DIR must be an absolute persistent path");
   }
   return { production, origins, port, authMax, trustProxy, showcaseEnabled, showcaseOnly };

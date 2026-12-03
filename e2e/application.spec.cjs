@@ -162,3 +162,39 @@ test("guest can browse, inquire, manage leads, review agencies and reset a works
   expect(errors).toEqual([]);
   expect(failedApi).toEqual([]);
 });
+
+test("remote listing photos render from their HTTPS image host", async ({ page }) => {
+  const imageUrl = "https://res.cloudinary.com/test/image/upload/v1/property.jpg";
+  const photo = await fs.readFile(path.join(root, "apps/api/assets/showcase/property.jpg"));
+  let remoteRequests = 0;
+  await page.route(imageUrl, async (route) => {
+    remoteRequests++;
+    await route.fulfill({
+      status: 200,
+      contentType: "image/jpeg",
+      body: photo,
+      headers: { "Access-Control-Allow-Origin": "*" },
+    });
+  });
+  await page.route(/\/api\/marketplace\/listings(?:\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    if (body.data?.length) body.data[0].images = [imageUrl];
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto("/welcome");
+  await visibleButton(page, "Explore properties").click();
+  await expect(visibleButton(page, "View listing")).toHaveCount(6);
+  await expect.poll(() => remoteRequests).toBeGreaterThan(0);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (url) =>
+          Array.from(document.images).some(
+            (image) => image.src === url && image.complete && image.naturalWidth > 0,
+          ),
+        imageUrl,
+      ),
+    )
+    .toBe(true);
+});
