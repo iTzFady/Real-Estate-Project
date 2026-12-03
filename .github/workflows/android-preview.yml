@@ -94,6 +94,7 @@ jobs:
           cp docs/tester-guide.md artifacts/release-notes.md
           if gh release view "$BUILD_TAG" > /dev/null 2>&1; then
             gh release upload "$BUILD_TAG" artifacts/real-estate.apk artifacts/SHA256SUMS --clobber
+            gh release edit "$BUILD_TAG" --prerelease=false --latest
           else
-            gh release create "$BUILD_TAG" artifacts/real-estate.apk artifacts/SHA256SUMS --prerelease --target "$GITHUB_SHA" --title "Real Estate Android build ${GITHUB_RUN_NUMBER}" --notes-file artifacts/release-notes.md
+            gh release create "$BUILD_TAG" artifacts/real-estate.apk artifacts/SHA256SUMS --latest --target "$GITHUB_SHA" --title "Real Estate for Android · Build ${GITHUB_RUN_NUMBER}" --notes-file artifacts/release-notes.md
           fi

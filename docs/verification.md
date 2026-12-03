@@ -1,5 +1,10 @@
 # Verification and remaining release steps
 
+## Connected API and Android delivery
+
+After Atlas network access was corrected, the public API returned200. A real hosted smoke test passed all five guest roles, six listings, an owner role switch, an actual Cloudinary photo upload and session/file cleanup. Android public publishing now creates a normal release marked Latest, with APK and checksum assets; reruns also promote an existing prerelease. The landing uses the stable GitHub APK download URL and keeps its web link at `/welcome`. Local checks pass165 tests and three browser scenarios, including platform-link assertions.
+
+
 ## Connected deployment diagnosis
 
 Production startup initially failed because `CLIENT_URL` was malformed. It was replaced with the known public web origin without exposing other production secrets. Startup diagnostics now identify controlled stages and identifier-only codes, and malformed origin errors name the field without echoing its value. The deployed API advances to database connection, where Atlas reports `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR`. Atlas network/cluster settings require owner verification; no TLS checks or deployment readiness gates were weakened. Node is pinned to22.x to match CI.
