@@ -118,7 +118,7 @@ Vercel Functions have a4.5MB request limit on this free path. Guest photos alrea
 
 ## Android download
 
-The native GitHub build produces a test-signed standalone APK under **Actions → Android app APK → Artifacts**. With `PUBLISH_PREVIEW_RELEASE=true` and a public repository, the publish job attaches the APK and SHA256 checksum to a versioned prerelease under **Releases**; users can open those public release asset links without an Actions login. Share the Releases page or an exact release asset URL. A new prerelease does not update an already-installed app automatically.
+The native GitHub build produces a test-signed standalone APK under **Actions → Android app APK → Artifacts**. With `PUBLISH_PREVIEW_RELEASE=true` and a public repository, the publish job attaches the APK and SHA256 checksum to a versioned release marked **Latest** under **Releases**; users can open those public release asset links without an Actions login. The landing links directly to `releases/latest/download/real-estate.apk`. Share the Releases page or this stable asset URL. A new release does not update an already-installed app automatically.
 
 No Expo account/Play account is required for the test-signed APK. The signed `.aab` from the optional EAS workflow is for Google Play testing/distribution and is not a sideloadable APK.
 
