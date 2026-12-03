@@ -64,6 +64,7 @@ async function start() {
       code === 0 ? resolve() : reject(new Error("Browser fixture web export failed"));
     });
   });
+  await require("../scripts/prepare-web.cjs").prepareWeb(output, "e".repeat(40));
   web = http
     .createServer(async (req, res) => {
       try {
@@ -76,7 +77,7 @@ async function start() {
         try {
           if ((await fs.stat(file)).isDirectory()) file = path.join(file, "index.html");
         } catch {
-          file = path.join(output, "index.html");
+          file = path.join(output, "app.html");
         }
         const data = await fs.readFile(file);
         res.setHeader(
@@ -89,6 +90,8 @@ async function start() {
             ".png": "image/png",
             ".ttf": "font/ttf",
             ".ico": "image/x-icon",
+            ".svg": "image/svg+xml",
+            ".woff2": "font/woff2",
           }[path.extname(file)] || "application/octet-stream",
         );
         res.end(data);
