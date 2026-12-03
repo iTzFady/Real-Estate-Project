@@ -64,3 +64,15 @@ test("Vercel fails closed without remote storage, guest isolation or maintenance
   ])
     assert.throws(() => validateStartup({ ...env, ...patch }));
 });
+test("startup diagnostics identify the failed stage without exposing database or provider credentials", async () => {
+  const { startupStep } = require("../lib/startupStep");
+  for (const stage of ["database", "storage", "modules"]) {
+    await assert.rejects(startupStep(stage, () => { throw Object.assign(new Error("private-credential"), { code: "ENOTFOUND" }); }), (error) => {
+      assert.equal(error.startupStage, stage);
+      assert.equal(error.startupCode, "ENOTFOUND");
+      assert.doesNotMatch(JSON.stringify(error), /private-credential/);
+      return true;
+    });
+  }
+  await assert.rejects(startupStep("configuration", () => validateStartup({ UPLOAD_STORAGE: "invalid" })), (error) => error.startupHint === "Invalid UPLOAD_STORAGE");
+});
