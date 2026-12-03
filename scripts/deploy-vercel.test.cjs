@@ -27,6 +27,10 @@ test("backend deployment uses its project, stamps the revision, and checks healt
       calls.push("deploy");
       assert.equal(file, "npx");
       assert.ok(args.includes("--workspaces=false"));
+      assert.equal(
+        args[args.indexOf("--local-config") + 1],
+        require("node:path").join(options.cwd, "vercel.json"),
+      );
       assert.equal(options.env.VERCEL_PROJECT_ID, "prj_api");
       assert.ok(args.includes(`APP_REVISION=${env.DEPLOY_SHA}`));
     },
@@ -64,6 +68,10 @@ test("web publishes the prepared static directory and verifies release metadata"
     execute: (file, args, options) => {
       assert.equal(options.env.VERCEL_PROJECT_ID, "prj_web");
       assert.ok(options.cwd.endsWith("apps/mobile/dist"));
+      assert.equal(
+        args[args.indexOf("--local-config") + 1],
+        require("node:path").join(options.cwd, "vercel.json"),
+      );
       calls.push("deploy");
     },
   });

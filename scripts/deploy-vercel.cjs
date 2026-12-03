@@ -39,6 +39,8 @@ async function deploy(target, env = process.env, overrides = {}) {
     "deploy",
     "--cwd",
     directory,
+    "--local-config",
+    require("node:path").join(directory, "vercel.json"),
     "--prod",
     "--yes",
     "--token",
