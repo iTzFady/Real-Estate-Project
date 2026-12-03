@@ -15,7 +15,7 @@ Install Node22, clone the repository and run `npm ci`. Sign into Vercel's CLI us
 ```bash
 npx --workspaces=false vercel@68.5.0 login
 cd deploy/vercel-placeholder
-npx --workspaces=false vercel@68.5.0 deploy --prod
+npx --workspaces=false vercel@68.5.0 deploy --prod --cwd "$PWD" --local-config "$PWD/vercel.json"
 ```
 
 In the CLI prompts, choose your personal Hobby scope and create a project named, for example, `real-estate-web`. Accept static hosting with no framework/build command. This publishes the Real Estate landing page and reserves the web address before the API is ready. Its entry links open the experience section until the connected app is deployed. Copy the production HTTPS origin printed by Vercel. Use that exact origin as `APP_WEB_URL` and `CLIENT_URL` later, without a path/trailing slash.
@@ -68,7 +68,7 @@ Guest-only mode is required for this Vercel path: ordinary account mail delivery
 Deploy the API once from the repository root to obtain its production URL:
 
 ```bash
-npx --workspaces=false vercel@68.5.0 deploy --prod
+npx --workspaces=false vercel@68.5.0 deploy --prod --cwd "$PWD" --local-config "$PWD/vercel.json"
 ```
 
 Open `https://YOUR-API.vercel.app/health`; expect `status: "ok"`. Copy its exact HTTPS origin as `APP_API_URL`. The API project must be publicly accessible: disable Vercel Authentication/deployment protection for its production domain if enabled, so browsers/native apps and the workflow probes can reach it. This does not remove the app's own authentication/tenant boundaries. The web production domain must also be publicly accessible.
