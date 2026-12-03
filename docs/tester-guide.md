@@ -2,13 +2,13 @@
 
 ## Web
 
-Open the application’s web address and choose **Explore properties**, or sign in when using an account-based installation. Guest access opens a private temporary workspace with preloaded sample records; it does not require a password. Guest changes stay within that workspace and expire after two hours.
+Open the application’s web address, choose **Open web app**, then **Explore properties**, or sign in when using an account-based installation. Guest access opens a private temporary workspace with preloaded sample records; it does not require a password. Guest changes stay within that workspace and expire after two hours.
 
 Browse a property, send an inquiry as buyer, switch to its agency owner and follow up the lead. Agency users can create/edit draft listings, upload photos, publish/withdraw/close properties and view private activity. The agency reviewer can approve/suspend agencies inside the same guest workspace. Account-based installations use ordinary permissions and persistent records. See [deployment.md](deployment.md) for hosting and account setup.
 
 ## Android
 
-1. Open the repository’s **Releases** page if public APK publishing is enabled, or **Actions → Android app APK** and download the latest successful artifact.
+1. Use **Download Android APK** on the landing page or open the repository’s **Releases** page. The latest public Android release includes `real-estate.apk` and `SHA256SUMS`. If public publishing is disabled, use **Actions → Android app APK** and download the latest successful artifact.
 2. Unzip the artifact if necessary. Verify its SHA256 checksum against `SHA256SUMS`.
 3. Open `real-estate.apk` on an Android phone and allow installation from this trusted download source if asked.
 4. Open **Real Estate**. A connected build uses the configured API. A build made without an API URL opens an offline read-only catalog.
