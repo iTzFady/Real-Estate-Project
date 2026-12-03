@@ -2,8 +2,6 @@ const mongoose = require("mongoose");
 const { createHmac, randomBytes, randomUUID } = require("node:crypto");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
-const fs = require("node:fs/promises");
-const path = require("node:path");
 const Session = require("../models/ShowcaseSession");
 const User = require("../models/User");
 const Agency = require("../models/marketplace/Agency");
@@ -71,7 +69,7 @@ async function create(ip, body) {
   requireEnabled();
   v.fields(body || {}, [], true);
   await admission(ip);
-  await cleanupExpired();
+  await cleanupExpired(process.env.VERCEL === "1" ? 3 : 50);
   const occupied = new Set(
     (await Session.find({}).select("slot").lean()).map((record) => record.slot),
   );
@@ -232,20 +230,17 @@ async function remove(id) {
     await User.deleteMany({ showcaseSession: value }, { session });
     // Retain the expired parent until file cleanup succeeds so worker retries failures safely.
   });
-  await fs.rm(path.join(require("../lib/uploads").root, "showcase", value), {
-    recursive: true,
-    force: true,
-  });
+  await require("../lib/uploads").cleanupSession(value);
   await Session.deleteOne({ _id: value, expiresAt: { $lte: new Date() } });
 }
 async function end(user) {
   const record = await active(user);
   await remove(record._id);
 }
-async function cleanupExpired() {
+async function cleanupExpired(limit = 50) {
   const rows = await Session.find({ expiresAt: { $lte: new Date() } })
     .select("_id")
-    .limit(50);
+    .limit(limit);
   for (const row of rows) await remove(row._id);
 }
 function startCleanupWorker() {
@@ -254,7 +249,7 @@ function startCleanupWorker() {
     if (running) return;
     running = true;
     try {
-      await cleanupExpired();
+      await cleanupExpired(process.env.VERCEL === "1" ? 3 : 50);
     } catch {
       console.error(JSON.stringify({ event: "showcase_cleanup_failed" }));
     } finally {
