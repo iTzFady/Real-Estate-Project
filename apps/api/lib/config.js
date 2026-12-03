@@ -25,7 +25,12 @@ function config(env = process.env) {
     .map((s) => s.trim())
     .filter(Boolean);
   for (const origin of origins) {
-    const url = new URL(origin);
+    let url;
+    try {
+      url = new URL(origin);
+    } catch {
+      throw new Error("CLIENT_URL must contain valid HTTP or HTTPS origins without paths");
+    }
     if (
       url.origin !== origin ||
       !["http:", "https:"].includes(url.protocol) ||

@@ -13,9 +13,20 @@ function createHandler(initialize) {
       const app = await ready;
       return app(req, res);
     } catch (error) {
-      console.error(JSON.stringify({ event: "serverless_initialization_failed", stage: error.startupStage || "initialization", hint: error.startupHint, code: error.startupCode }));
+      console.error(
+        JSON.stringify({
+          event: "serverless_initialization_failed",
+          stage: error.startupStage || "initialization",
+          hint: error.startupHint,
+          code: error.startupCode,
+        }),
+      );
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("Content-Type", "application/json");
+      res.setHeader("X-Service-Stage", error.startupStage || "initialization");
+      if (error.startupCode) res.setHeader("X-Service-Code", error.startupCode);
+      if (error.startupStage === "configuration")
+        res.setHeader("X-Configuration-Issue", error.startupHint);
       res.statusCode = 503;
       res.end(JSON.stringify({ message: "Service is temporarily unavailable. Please try again." }));
     }

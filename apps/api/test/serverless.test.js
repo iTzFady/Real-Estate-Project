@@ -2,6 +2,16 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { createHandler } = require("../serverless");
 const { validateStartup } = require("../lib/config");
+test("malformed web origins identify CLIENT_URL without echoing its value", () => {
+  assert.throws(
+    () => require("../lib/config").config({ CLIENT_URL: "private-invalid-value" }),
+    (error) => {
+      assert.match(error.message, /CLIENT_URL/);
+      assert.doesNotMatch(error.message, /private-invalid-value/);
+      return true;
+    },
+  );
+});
 test("concurrent serverless requests share initialization and reuse the ready application", async () => {
   let starts = 0,
     calls = 0;
@@ -67,12 +77,20 @@ test("Vercel fails closed without remote storage, guest isolation or maintenance
 test("startup diagnostics identify the failed stage without exposing database or provider credentials", async () => {
   const { startupStep } = require("../lib/startupStep");
   for (const stage of ["database", "storage", "modules"]) {
-    await assert.rejects(startupStep(stage, () => { throw Object.assign(new Error("private-credential"), { code: "ENOTFOUND" }); }), (error) => {
-      assert.equal(error.startupStage, stage);
-      assert.equal(error.startupCode, "ENOTFOUND");
-      assert.doesNotMatch(JSON.stringify(error), /private-credential/);
-      return true;
-    });
+    await assert.rejects(
+      startupStep(stage, () => {
+        throw Object.assign(new Error("private-credential"), { code: "ENOTFOUND" });
+      }),
+      (error) => {
+        assert.equal(error.startupStage, stage);
+        assert.equal(error.startupCode, "ENOTFOUND");
+        assert.doesNotMatch(JSON.stringify(error), /private-credential/);
+        return true;
+      },
+    );
   }
-  await assert.rejects(startupStep("configuration", () => validateStartup({ UPLOAD_STORAGE: "invalid" })), (error) => error.startupHint === "Invalid UPLOAD_STORAGE");
+  await assert.rejects(
+    startupStep("configuration", () => validateStartup({ UPLOAD_STORAGE: "invalid" })),
+    (error) => error.startupHint === "Invalid UPLOAD_STORAGE",
+  );
 });
