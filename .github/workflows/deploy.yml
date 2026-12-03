@@ -31,8 +31,10 @@ jobs:
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       EXPO_PUBLIC_API_URL: ${{ vars.APP_API_URL }}
       APP_WEB_URL: ${{ vars.APP_WEB_URL }}
-      RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
-      NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+      APP_API_URL: ${{ vars.APP_API_URL }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_API_PROJECT_ID: ${{ vars.VERCEL_API_PROJECT_ID }}
+      VERCEL_WEB_PROJECT_ID: ${{ vars.VERCEL_WEB_PROJECT_ID }}
       EXPO_PUBLIC_SHOWCASE_MODE: "true"
       EXPO_PUBLIC_DEMO_MODE: "false"
       APP_VARIANT: production
@@ -67,31 +69,25 @@ jobs:
           npm audit --audit-level=high
           node scripts/release-config.cjs
           npm run build:web
-      - name: Package public web assets
-        env:
-          WEB_ARCHIVE: ${{ runner.temp }}/application-web.zip
+      - name: Prepare Vercel static web deployment
         if: steps.revision.outputs.current == 'true'
         run: |
-          cp deploy/netlify/_redirects deploy/netlify/_headers apps/mobile/dist/
-          node -e 'require("node:fs").writeFileSync("apps/mobile/dist/release.json", JSON.stringify({revision:process.env.DEPLOY_SHA,mode:"showcase"}))'
-          (cd apps/mobile/dist && zip -q -r "$WEB_ARCHIVE" .)
-          echo "WEB_ARCHIVE=$WEB_ARCHIVE" >> "$GITHUB_ENV"
-      - name: Deploy exact revision to Render and wait for health
+          cp deploy/vercel/web.json apps/mobile/dist/vercel.json
+          node -e 'require("node:fs").writeFileSync("apps/mobile/dist/release.json", JSON.stringify({revision:process.env.DEPLOY_SHA}))'
+      - name: Deploy API to Vercel and verify guest access and Cloudinary storage
         if: steps.revision.outputs.current == 'true'
         env:
-          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-        run: node scripts/deploy-application.cjs backend
-      - name: Deploy prepared web to Netlify after API readiness
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/deploy-vercel.cjs backend
+      - name: Deploy web after API readiness
         if: steps.revision.outputs.current == 'true'
         env:
-          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-        run: node scripts/deploy-application.cjs web
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/deploy-vercel.cjs web
       - uses: actions/upload-artifact@v7.0.2
         if: steps.revision.outputs.current == 'true' && success()
         with:
           name: application-web-${{ github.run_number }}
-          path: ${{ runner.temp }}/application-web.zip
+          path: apps/mobile/dist/
           retention-days: 14
           if-no-files-found: error

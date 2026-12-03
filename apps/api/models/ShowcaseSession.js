@@ -8,6 +8,7 @@ const schema = new mongoose.Schema(
     ],
     writesUsed: { type: Number, default: 0 },
     listingsUsed: { type: Number, default: 0 },
+    uploadsUsed: { type: Number, default: 0 },
     imagesUsed: { type: Number, default: 0 },
   },
   { timestamps: true },

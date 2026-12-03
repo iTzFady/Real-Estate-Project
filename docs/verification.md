@@ -1,5 +1,10 @@
 # Verification and remaining release steps
 
+## Free hosting migration
+
+The default delivery path now targets Vercel Hobby (separate API/web projects), Atlas Free and Cloudinary Free. See [setup](deployment.md). New tests cover real cold serverless startup, shared/retryable initialization, maintenance authorization, remote upload/deletion/reservation recovery and Vercel publication ordering. The updated local root check passes162 tests (134 API +28 tooling), and both committed Chromium tests pass separately (complete guest workflow and actual remote-photo rendering with a mocked image host). API-only dependency installation, cold function startup and Vercel configuration property checks passed. Provider requests are mocked locally; actual Vercel/Cloudinary deployment still requires owner account setup. Earlier Render/Netlify evidence below is historical and does not describe the default workflow.
+
+
 ## Native portability regression
 
 The first actual iOS GitHub run exposed a macOS module-resolution collision between the `ListingFields.jsx` component and the `listingFields.js` helper. Linux lint/bundling had passed, but macOS selected the helper when resolving the component name without an extension. The helper is now `listingFormData.js`; a new repository scan first reproduced the collision, then passed after the rename. The full local check now passes145 tests (124 API +21 tooling), with the browser workflow separately verified. The corrected [iOS simulator workflow passed](https://github.com/iTzFady/Real-Estate-Project/actions/runs/46987510079), producing its native ARM64 app artifact; no lint suppression or test skip is used.
