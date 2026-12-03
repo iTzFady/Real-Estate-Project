@@ -63,8 +63,12 @@ function createApp() {
     if (!expected || candidate.length !== target.length || !timingSafeEqual(candidate, target))
       return res.status(401).json({ message: "Unauthorized" });
     res.setHeader("Cache-Control", "no-store");
-    await require("./services/showcase").cleanupExpired(process.env.VERCEL === "1" ? 3 : 50);
-    res.json({ status: "ok" });
+    const result = await require("./services/showcase").cleanupExpired(
+      process.env.VERCEL === "1" ? 3 : 50,
+    );
+    res
+      .status(result.failed ? 503 : 200)
+      .json({ status: result.failed ? "cleanup_pending" : "ok", ...result });
   });
   app.get("/health", (req, res) => {
     const ready = mongoose.connection.readyState === 1;

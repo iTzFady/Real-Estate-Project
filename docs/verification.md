@@ -2,7 +2,7 @@
 
 ## Free hosting migration
 
-The default delivery path now targets Vercel Hobby (separate API/web projects), Atlas Free and Cloudinary Free. See [setup](deployment.md). New tests cover real cold serverless startup, shared/retryable initialization, maintenance authorization, remote upload/deletion/reservation recovery and Vercel publication ordering. The updated local root check passes159 tests (133 API +26 tooling), and the committed Chromium walkthrough passes separately. API-only dependency installation, cold function startup and Vercel configuration property checks passed. Provider requests are mocked locally; actual Vercel/Cloudinary deployment still requires owner account setup. Earlier Render/Netlify evidence below is historical and does not describe the default workflow.
+The default delivery path now targets Vercel Hobby (separate API/web projects), Atlas Free and Cloudinary Free. See [setup](deployment.md). New tests cover real cold serverless startup, shared/retryable initialization, maintenance authorization, remote upload/deletion/reservation recovery and Vercel publication ordering. The updated local root check passes162 tests (134 API +28 tooling), and both committed Chromium tests pass separately (complete guest workflow and actual remote-photo rendering with a mocked image host). API-only dependency installation, cold function startup and Vercel configuration property checks passed. Provider requests are mocked locally; actual Vercel/Cloudinary deployment still requires owner account setup. Earlier Render/Netlify evidence below is historical and does not describe the default workflow.
 
 
 ## Native portability regression
