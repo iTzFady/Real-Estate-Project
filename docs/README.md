@@ -6,6 +6,7 @@ Start with the [user guide](user-guide.md) and [one-time deployment/build setup]
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | [Deployment setup](deployment.md) | Exact hosting accounts/secrets, automatic web/API deployment, Android/iOS builds |
 | [User guide](user-guide.md) | Guest access and workspace workflows |
+| [ADR 0005](decisions/0005-free-serverless-hosting.md) | Default free Vercel/Atlas/Cloudinary hosting and serverless lifecycle |
 | [ADR 0004](decisions/0004-guest-workspaces-and-hosted-delivery.md) | Isolated guest access and verified-revision delivery |
 | [Marketplace](marketplace.md) | Agency isolation, country/currency data, listing lifecycle, inquiries and email recovery |
 | [Launch checklist](launch-checklist.md) | Operator evidence required before real customer launch |
