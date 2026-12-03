@@ -18,7 +18,7 @@ cd deploy/vercel-placeholder
 npx --workspaces=false vercel@68.5.0 deploy --prod --cwd "$PWD" --local-config "$PWD/vercel.json"
 ```
 
-In the CLI prompts, choose your personal Hobby scope and create a project named, for example, `real-estate-web`. Accept static hosting with no framework/build command. This publishes the Real Estate landing page and reserves the web address before the API is ready. Its entry links open the experience section until the connected app is deployed. Copy the production HTTPS origin printed by Vercel. Use that exact origin as `APP_WEB_URL` and `CLIENT_URL` later, without a path/trailing slash.
+In the CLI prompts, choose your personal Hobby scope and create a project named, for example, `real-estate-web`. Accept static hosting with no framework/build command. This publishes the Real Estate landing page and reserves the web address before the API is ready. Its web entry links become usable after the full web export is deployed in step5. A standalone landing upload does not include the Expo app shell. Copy the production HTTPS origin printed by Vercel. Use that exact origin as `APP_WEB_URL` and `CLIENT_URL` later, without a path/trailing slash.
 
 The CLI writes an ignored `.vercel/project.json` in this folder. Read its `projectId` and `orgId`; these are the web project ID and your Vercel scope ID. Keep this file local. In the web project's settings keep **Root Directory** at the project root, framework **Other**, and no install/build commands. GitHub will upload a prepared static directory. Do not connect a second automatic Git deployment pipeline.
 
