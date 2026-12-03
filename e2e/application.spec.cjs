@@ -13,7 +13,9 @@ async function role(page, label) {
     .getByRole("radio", { name: `Workspace role: ${label}`, exact: true })
     .filter({ visible: true })
     .click();
-  await expect(page).toHaveURL(/\/(workspace|marketplace)$/);
+  const destination = /owner|agent|reviewer/i.test(label) ? /\/workspace$/ : /\/marketplace$/;
+  await expect(page).toHaveURL(destination);
+  await expect(visibleText(page, label)).toBeVisible();
 }
 async function screenshot(page, name) {
   const directory =
