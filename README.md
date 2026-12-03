@@ -65,19 +65,19 @@ Install the browser once with `npx playwright install chromium` before `npm run 
 
 ## Build and deploy
 
-Follow [deployment setup](docs/deployment.md) once to configure MongoDB Atlas, Render and Netlify plus the GitHub secrets and variables. The setup guide lists every required value.
+Follow [deployment setup](docs/deployment.md) once to configure MongoDB Atlas Free, Vercel Hobby and Cloudinary Free plus the GitHub secrets and variables. The setup guide lists every required value.
 
-A verified default-branch push updates the Render API, checks its exact revision and performs a temporary-session/photo-write smoke test, then publishes the matching web build on Netlify. Mobile updates build a standalone Android APK and an unsigned iOS simulator app on GitHub. Optional EAS workflows produce signed Android/iOS store builds; physical-iPhone distribution requires Apple signing/TestFlight setup.
+A verified default-branch push updates the Vercel API, checks its exact revision and performs a temporary-session/photo-write smoke test, then publishes the matching web build on Vercel. Mobile updates build a standalone Android APK and an unsigned iOS simulator app on GitHub. Optional EAS workflows produce signed Android/iOS store builds; physical-iPhone distribution requires Apple signing/TestFlight setup.
 
-The hosted URL belongs to your configured Netlify project. No cloud deployment or signed store submission is implied by local build results. Technical guest-data boundaries and account-based deployment requirements are documented separately from the application interface.
+The hosted URL belongs to your configured Vercel web project. No cloud deployment or signed store submission is implied by local build results. Technical guest-data boundaries and account-based deployment requirements are documented separately from the application interface.
 
 ```mermaid
 flowchart LR
-  Client[Web and native apps] --> API[Render Express API]
+  Client[Web and native apps] --> API[Vercel Express API]
   API --> DB[(MongoDB Atlas)]
-  API --> Files[Persistent photo storage]
+  API --> Files[Cloudinary photos]
   CI[GitHub verified CI] --> API
-  CI -->|after API smoke| Web[Netlify web]
+  CI -->|after API smoke| Web[Vercel web]
   Web --> API
   Native[GitHub Android and iOS builds] --> Client
 ```

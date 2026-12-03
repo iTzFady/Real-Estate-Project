@@ -1,90 +1,120 @@
-# Deploy Real Estate
+# Free deployment: Vercel, Atlas and Cloudinary
 
-Real Estate provides property discovery, agency-managed listings and private lead workflows across web, Android and iOS. The hosted configuration enables guest access: each visitor receives a private two-hour workspace with preloaded sample records and can switch between buyer, agency and reviewer roles. Guest changes are isolated from other visitors and account-based data.
+The default hosting path uses **Vercel Hobby** for the web/API, **MongoDB Atlas Free** for the database and **Cloudinary Free** for uploaded photos. It uses provider subdomains and enables no paid resources. Android APK and iOS simulator builds remain on GitHub. The app presents itself as Real Estate.
 
-This guide covers the supplied hosting/build automation and the account credentials you configure once. Actual cloud deployments require your provider accounts; passing a local build does not create a hosted service. Account-based installations can also enable ordinary registration, email verification and recovery as described below.
+Free plans have finite limits and no uptime guarantee. This setup avoids a continuously billed API server, but it cannot promise unlimited hosting forever. Atlas can pause after30 days without activity; legitimate application cleanup is scheduled daily, but failed jobs/paused services still require attention. Stay on free plans, leave paid add-ons disabled and check provider emails. Vercel Hobby is intended for personal, noncommercial use; reconsider hosting before operating a commercial agency service.
 
 ## What you need
 
-| Account/resource                                         | Required for                                     | Notes                                                                                                                                                               |
-| -------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub repository and Actions                            | CI, Android APK and iOS simulator builds         | Public repository makes source and optional Release APK downloads easy to inspect. Actions artifacts may still require GitHub sign-in.                              |
-| MongoDB Atlas replica-set cluster                        | Hosted API data                                  | A suitably sized Atlas tier can be used; choose a dedicated application database/user. Use a separate database for guest workspaces.                                |
-| Render account with paid web service and persistent disk | Always-on API and retained photo uploads         | The Blueprint requests the current `0.5c-512mb` compute plan plus 2 GB disk. Persistent disks require a paid service; confirm the current price before creating it. |
-| Netlify account/project                                  | Public application URL                           | Use a static site; billing/usage depends on your account's current plan. No custom domain is required.                                                              |
-| Expo account/project                                     | Optional signed AAB/IPA builds                   | Not needed for GitHub's native APK or unsigned simulator build. EAS has its own build quotas/queues.                                                                |
-| Paid Apple Developer membership                          | Optional physical-iPhone/TestFlight distribution | Not needed for the unsigned simulator artifact. TestFlight processing/review is controlled by Apple.                                                                |
+Create free accounts on Vercel, MongoDB Atlas and Cloudinary. Use your personal GitHub repository for Vercel Hobby. You do not need Render, Netlify, a custom domain, an email provider, Expo or Apple accounts for web/APK/simulator access. Signed iPhone distribution has separate account requirements below. Keep all secret values in the provider/GitHub dashboards, not in chat or committed files.
 
-Guest-only access does not send account email or require signup. To use persistent user accounts, configure the account mail provider and account-based settings in the [marketplace guide](marketplace.md); do not use a guest-only database for customer records.
+## 1. Create the web project and reserve its URL
 
-## Run the application locally
+Install Node22, clone the repository and run `npm ci`. Sign into Vercel's CLI using your own account:
 
-Use the root README to install Node22/npm, copy the environment examples, set a random JWT_SECRET and start the local replica-set database. Then run `npm run dev:guest`; it launches API + browser app with guest access enabled, using temporary workspaces. For a physical phone, provide a reachable LAN API origin as `EXPO_PUBLIC_API_URL` when launching.
+```bash
+npx --workspaces=false vercel@68.5.0 login
+cd deploy/vercel-placeholder
+npx --workspaces=false vercel@68.5.0 deploy --prod
+```
 
-`npm run check` runs the isolated HTTP/database and tooling suites. For the committed browser walkthrough, run `npx playwright install chromium`, then `npm run test:e2e`. It exports the app and uses its own temporary MongoDB/upload directory; it does not use your configured production database or mail provider. `PLAYWRIGHT_CHROMIUM_EXECUTABLE` optionally selects an already-installed Chromium executable for local runs.
+In the CLI prompts, choose your personal Hobby scope and create a project named, for example, `real-estate-web`. Accept static hosting with no framework/build command. This publishes a small Real Estate setup page and reserves the web address before the API is ready. Copy the production HTTPS origin printed by Vercel. Use that exact origin as `APP_WEB_URL` and `CLIENT_URL` later, without a path/trailing slash.
 
-## One-time setup
+The CLI writes an ignored `.vercel/project.json` in this folder. Read its `projectId` and `orgId`; these are the web project ID and your Vercel scope ID. Keep this file local. In the web project's settings keep **Root Directory** at the project root, framework **Other**, and no install/build commands. GitHub will upload a prepared static directory. Do not connect a second automatic Git deployment pipeline.
 
-1. Push this monorepo to your GitHub repository and keep its default branch `main` or `master`. The **Verify application** workflow must pass before the automatic deployment workflow runs. All source, workflows and root lockfile must be committed; build folders/secrets stay ignored.
+## 2. Create the API project
 
-2. In MongoDB Atlas, create a replica-set cluster and a database user restricted to a new `real_estate_app` database. Copy the driver connection string, percent-encoding special password characters. Keep it as a hosting secret, never an `EXPO_PUBLIC_` value. Allow the Render service's outbound IP ranges in Atlas's network access list after the service is created; Render shows these in its connection information. Use the same region where practical. Do not default to broad public database access.
+Return to the repository root and link a separate project without deploying it yet:
 
-3. Create a Netlify project by **deploying manually**. You can drag `deploy/netlify-placeholder/` into Netlify's manual deploy area to reserve a project and HTTPS URL before the real API is ready. Copy the project's UUID/Project ID and its exact HTTPS origin, such as `https://your-app.netlify.app`. Do not enable a second Netlify Git auto-deploy pipeline: GitHub will upload the already-verified ZIP.
+```bash
+cd ../..
+npx --workspaces=false vercel@68.5.0 link
+```
 
-4. In Render, create a **Blueprint** from this repository's `render.yaml`. Review the paid service/disk cost before confirming. Supply the requested environment values:
+Choose the same personal scope, create a new project such as `real-estate-api`, and keep the repository root as its root directory. The root `vercel.json` specifies the API-only install, function entry, bundled public property photo and daily maintenance schedule. Framework should be **Other**, Node.js **22.x**, with Fluid Compute enabled. Do not change the root directory to `apps/api`; the function entry and npm lockfile are at the monorepo root.
 
-   | Render environment variable          | Value                                                                 |
-   | ------------------------------------ | --------------------------------------------------------------------- |
-   | `MONGO_URL`                          | Atlas URI with the dedicated application database                     |
-   | `CLIENT_URL`                         | Exact Netlify HTTPS origin from step3, without trailing slash or path |
-   | `JWT_SECRET`                         | Generated automatically by the Blueprint; preserve it across deploys  |
-   | `NODE_ENV`                           | `production` (already declared)                                       |
-   | `SHOWCASE_ENABLED` / `SHOWCASE_ONLY` | Both `true` (already declared)                                        |
-   | `MARKETPLACE_COUNTRIES`              | `EG,DE` (fictional sample markets, already declared)                  |
-   | `UPLOAD_DIR`                         | `/srv/uploads` (persistent mount, already declared)                   |
+Read the root `.vercel/project.json` for the API `projectId` and `orgId`. The two project IDs must differ, with the same scope ID. Do not attach native Git auto-deploy to either project: the GitHub workflow deploys after verification.
 
-   Keep Render's native Git auto-deploy **off**. The GitHub workflow deploys an exact verified commit. Copy the service ID (`srv-...`) and public API origin (`https://your-api.onrender.com`). Confirm Atlas permits the service's outbound addresses. Do not rotate the generated secret on every deployment: that would revoke visitor sessions and invalidate encrypted pending mail in ordinary app mode.
+## 3. Create database and image storage
 
-5. In GitHub **Settings → Environments**, create `deployment`. Add these **environment secrets**:
+In **MongoDB Atlas**, select the **Free/M0** cluster (not Flex or Dedicated), create a dedicated database user for `real_estate_app`, and copy its driver URI with that database name. Percent-encode special password characters. No paid backup add-on is needed. This app requires replica-set transactions; Atlas Free supplies a replica set.
 
-   | Secret               | Where to get it                                           |
-   | -------------------- | --------------------------------------------------------- |
-   | `RENDER_API_KEY`     | Render account API key with access to this service        |
-   | `NETLIFY_AUTH_TOKEN` | Netlify personal access token with access to this project |
+Vercel Hobby does not provide a dedicated static outbound IP. Atlas must allow Vercel's outbound connections; the practical free setup generally requires Atlas network entry `0.0.0.0/0`. That permits connection attempts from any IP, so use a unique strong database password, TLS, and a user limited to this one application's database. The database is not made anonymous/public. Static egress/private networking would require a different hosting/network setup. Do not expose the URI to the frontend.
 
-   Then add these **repository variables** under **Settings → Secrets and variables → Actions → Variables**:
+In **Cloudinary**, choose the Free Image/Video API plan. From the product environment's API keys page copy its cloud name, API key and API secret. The backend performs authenticated uploads; no unsigned upload preset is needed. Uploaded files are tracked by server-generated IDs, with per-visitor limits and cleanup on session reset/expiry. Existing local disk uploads are not automatically migrated; use a new dedicated hosted database for this deployment.
 
-   | Variable                  | Value                                                                        |
-   | ------------------------- | ---------------------------------------------------------------------------- |
-   | `APP_API_URL`             | Exact public HTTPS API origin                                                |
-   | `APP_WEB_URL`             | Exact Netlify/custom-domain HTTPS web origin                                 |
-   | `RENDER_SERVICE_ID`       | The Render `srv-...` ID                                                      |
-   | `NETLIFY_SITE_ID`         | Netlify project UUID                                                         |
-   | `PREVIEW_API_URL`         | Same API origin, so downloaded native previews use the connected application |
-   | `ENABLE_AUTO_DEPLOY`      | `true` after the values/secrets above are ready                              |
-   | `PUBLISH_PREVIEW_RELEASE` | Optional `true` to publish Android APKs as public GitHub prereleases         |
+## 4. Set API production environment variables
 
-   Keep tokens in GitHub Secrets and hosting secrets. The values starting with `EXPO_PUBLIC_` are compiled into the app and are public. They must never contain provider tokens, database credentials or JWT signing secrets. You do not need to send secret values to a chat.
+In the **API project's Vercel Settings → Environment Variables**, add these to **Production**, marking credentials as sensitive:
 
-6. Run **Actions → Deploy web and API → Run workflow** on the default branch for the first release. This is necessary if CI passed before you enabled deployment. The job:
-   - Rejects PR/fork workflow events and ignores superseded default-branch commits.
-   - Checks lint/tests/dependencies and exports the web app with the deployed API URL and `EXPO_PUBLIC_SHOWCASE_MODE=true`.
-   - Requests a Render deploy of that exact commit and waits for `/health` to report its matching `revision`. It then creates a temporary session, validates all five roles and six sample listings, switches to its scoped owner, performs a tiny PNG upload to prove the hosted upload directory is writable, and deletes the probe session.
-   - Uploads the prepared SPA ZIP to Netlify, promotes it and checks `/release.json` reports the same revision.
+| Variable                | Value                                                                  |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `MONGO_URL`             | Atlas URI using the dedicated application database                     |
+| `JWT_SECRET`            | A random secret of at least32 characters, preserved across deployments |
+| `CLIENT_URL`            | Exact reserved web HTTPS origin from step1                             |
+| `SHOWCASE_ENABLED`      | `true`                                                                 |
+| `SHOWCASE_ONLY`         | `true`                                                                 |
+| `MARKETPLACE_COUNTRIES` | `EG,DE`                                                                |
+| `UPLOAD_STORAGE`        | `cloudinary`                                                           |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary product environment cloud name                              |
+| `CLOUDINARY_API_KEY`    | Cloudinary API key                                                     |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret                                                  |
+| `CRON_SECRET`           | A separate random secret of at least32 characters                      |
 
-   The first Render startup may need its initial deploy and database indexes. Read the service logs if health stays unavailable. A missing secret or provider failure makes the job fail clearly; it does not print provider error bodies or pretend to deploy.
+Generate each random secret locally with `node -e 'console.log(require("node:crypto").randomBytes(48).toString("hex"))'`. Do not reuse example values. Vercel supplies `NODE_ENV=production` and `VERCEL=1`; no `PORT`, `UPLOAD_DIR`, blanket `TRUST_PROXY`, or Resend configuration is needed. Vercel overwrites the forwarded client-IP header, which the platform-specific API configuration uses for rate limiting. Keep direct custom proxies out of this initial setup.
 
-7. Open the web URL in a private browser window. Choose **Explore properties**, send an inquiry as buyer, switch to the Egypt owner and manage that lead. Switch back to buyer and confirm the status. Try a listing edit/photo and reset the session. A second private window should receive separate data. Use this URL as the application’s web address.
+Guest-only mode is required for this Vercel path: ordinary account mail delivery still uses the long-running worker and has not been migrated to serverless. Local/Docker account-based operation remains available.
 
-8. Run **Android app APK** and **iOS simulator app** manually once to create native downloads with the connected API. Later mobile changes on `main`/`master` trigger them automatically. Both workflows have passed on GitHub; check the new run’s logs/artifacts after configuring the connected API. If `PREVIEW_API_URL` is absent, native builds include an offline read-only catalog instead of the connected marketplace.
+Deploy the API once from the repository root to obtain its production URL:
 
-## What happens on later updates
+```bash
+npx --workspaces=false vercel@68.5.0 deploy --prod
+```
 
-A default-branch push runs **Verify application**, including the committed Chromium application walkthrough (session start, buyer inquiry, owner follow-up, visitor isolation, scoped review, role switching, reset and end). Successful push CI triggers **Deploy web and API**, provided the enable variable is true. The deployment is serialized, tied to the verified SHA and stops before publishing a new web app if the new API is not ready. Netlify gets SPA route fallbacks and caching/security headers from the files packaged into the ZIP. App HTML and release metadata are not treated as immutable assets; hashed JavaScript assets are cached.
+Open `https://YOUR-API.vercel.app/health`; expect `status: "ok"`. Copy its exact HTTPS origin as `APP_API_URL`. The API project must be publicly accessible: disable Vercel Authentication/deployment protection for its production domain if enabled, so browsers/native apps and the workflow probes can reach it. This does not remove the app's own authentication/tenant boundaries. The web production domain must also be publicly accessible.
 
-Android/iOS simulator workflows run for mobile/tooling changes. Backend-only changes update the existing hosted API used by already-installed connected previews; they do not require downloading a new app unless the API contract or app code changes. The deployments preserve database data/uploads; expired showcase sessions are cleaned by the API, not by recreating the entire database.
+## 5. Configure GitHub deployment
 
-For rollback, use Render's deploy history to redeploy the previous known-good commit and Netlify's deploy history to restore the corresponding previous web deploy. Data is preserved. Prefer additive schema changes; rollback is not an instruction to delete the application database. After a rollback, inspect `/health` and `/release.json` and repeat the buyer/owner smoke test.
+Create GitHub environment **deployment**, then add its **secret**:
+
+| Secret         | Value                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| `VERCEL_TOKEN` | A Vercel token from Account Settings → Tokens, scoped to the account/team containing both projects |
+
+Add these repository **Actions variables**:
+
+| Variable                  | Value                                            |
+| ------------------------- | ------------------------------------------------ |
+| `VERCEL_ORG_ID`           | `orgId` from your local Vercel project files     |
+| `VERCEL_API_PROJECT_ID`   | Root project file's API `projectId`              |
+| `VERCEL_WEB_PROJECT_ID`   | Placeholder project file's web `projectId`       |
+| `APP_API_URL`             | Exact public API production HTTPS origin         |
+| `APP_WEB_URL`             | Exact public web production HTTPS origin         |
+| `PREVIEW_API_URL`         | Same API origin, used by native GitHub builds    |
+| `ENABLE_AUTO_DEPLOY`      | `true` after everything above is configured      |
+| `PUBLISH_PREVIEW_RELEASE` | Optional `true` for public APK release downloads |
+
+No Render/Netlify tokens or service IDs are used by the default workflow. Existing optional provider helpers/Blueprint remain available for older setups, but must not be enabled alongside this pipeline.
+
+Run **Actions → Deploy web and API → Run workflow** on `master`/your default branch. It checks out an exact revision, runs tests/lint/audit, exports the connected web app and deploys the API. It requires matching `/health` revision, five guest roles, six listings and a real Cloudinary photo write followed by session cleanup. Only then does it deploy the static web project and verify `/release.json` matches the same commit. A provider failure stops publication; provider credentials are not printed.
+
+Future successful **push** runs of **Verify application** on the default branch trigger this workflow automatically. It rejects fork/PR deployment events and ignores superseded revisions. The two projects remain separate so a failed API smoke test cannot publish the next web build. First manual bootstrap deployments reserve URLs; later deployments use CI exclusively.
+
+## 6. Try the app and build connected native apps
+
+Open the web production URL in a private window. Choose **Explore properties**, send an inquiry, switch to the Egypt owner and manage the lead. Check a second private window has independent data. Try a photo upload, role switch and workspace reset.
+
+Run **Android app APK** and **iOS simulator app** manually once after setting `PREVIEW_API_URL`. Future mobile changes trigger them automatically. Backend updates affect installed connected apps without requiring a new download unless the API contract/app code changes. Without the URL, native builds use the offline catalog fallback.
+
+## Maintenance and recovery
+
+The backend reuses a small MongoDB connection pool per instance and awaits initialization before serving requests. It starts no process listener or background timer. Vercel calls `/internal/maintenance` once daily with `Authorization: Bearer CRON_SECRET`; it cleans up to three expired workspaces per invocation, and new guest sessions also attempt bounded cleanup. There are at most50 workspaces,20 remote upload attempts per workspace,1MiB per guest photo and300 mutations per workspace. Pending uploads retain a durable reservation so interrupted requests and failed provider deletions can be retried instead of forgetting files. Expired users cannot access data while cleanup is pending.
+
+Check Vercel function/cron logs if session capacity or image cleanup errors appear. Do not rotate `CRON_SECRET` without redeploying; scheduled calls use the configured value. Do not use a third-party keep-alive service as a substitute for working application maintenance. Atlas may require manual resume if it was paused after prolonged inactivity or maintenance failures. Cloudinary stores photos across API redeploys.
+
+For rollback, use Vercel deployment history to promote the previous API and matching web deployment. Database/files are retained. Verify `/health`, `/release.json` and the buyer/owner flow afterward. Preserve signing secrets and credentials. No destructive database reset is part of deployment or rollback.
+
+Vercel Functions have a4.5MB request limit on this free path. Guest photos already have a1MiB limit, and the serverless multipart parser caps files at3MiB. The broader5MiB local limit is not used on Vercel. Native camera/map behavior still needs real-device checks; an iOS simulator artifact does not install on a physical iPhone.
 
 ## Android download
 
@@ -118,28 +148,8 @@ This is separate from the account-free web/APK/simulator path. For an actual iPh
 
 If using EAS cloud simulator builds instead of GitHub native simulator builds, configure `preview` environment `EXPO_PUBLIC_API_URL` too, then run `npx eas-cli@27.11.0 build --platform ios --profile simulator` and install with `npx eas-cli@27.11.0 build:run --platform ios --latest` on a Mac.
 
-## Troubleshooting
+## Verification and limits
 
-| Symptom                                    | Check                                                                                                                                                                                                                                                  |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Deployment job skipped                     | Repository `ENABLE_AUTO_DEPLOY=true`, successful **push** CI on the default branch, workflow file already on that branch                                                                                                                               |
-| Render startup/health503                   | Atlas URI/database permissions/IP allowlist, replica set, Blueprint variables and server logs                                                                                                                                                          |
-| Photo upload fails after hosting           | `/srv/uploads` disk is mounted and writable by the image's `node` user; inspect the concrete filesystem error before altering permissions                                                                                                              |
-| Browser API calls fail                     | `CLIENT_URL` exactly equals the deployed web origin; compiled API URL must be the API origin, not the web site or `/api` path                                                                                                                          |
-| Session quota reached behind hosting proxy | The safe default ignores unverified forwarded IP headers, so visitors may share an ingress rate bucket. Configure TRUST_PROXY only for verified ingress addresses/ranges; never set blanket true. Each session still has global/storage/mutation caps. |
-| Guest access fails                         | Both backend guest-access flags true and frontend SHOWCASE_MODE true; service may be unavailable or session quota reached                                                                                                                              |
-| Native preview opens old read-only catalog | Set `PREVIEW_API_URL`, rerun/reinstall preview; offline fallback is intentional                                                                                                                                                                        |
-| SPA detail/account links404                | Deploy packaged `_redirects` and `_headers`; use the provided workflow rather than uploading only `index.html`                                                                                                                                         |
-| Signed build asks for credentials          | Finish first interactive EAS setup and ensure Expo remote environment variables exist                                                                                                                                                                  |
-| IPA won't install directly                 | Use TestFlight or properly provisioned internal distribution; simulator and store builds are different artifacts                                                                                                                                       |
-| Old web/API revision                       | Check health/release JSON against commit SHA, disable duplicate provider auto-deploys and inspect pending deploys                                                                                                                                      |
+Local verification covers cold serverless startup against a real temporary MongoDB replica set, shared/retryable initialization, guest browsing/reset, maintenance authorization, mocked Cloudinary upload/deletion/failure recovery, deployment ordering and the full browser walkthrough. These do not claim a hosted Vercel or real Cloudinary request has run without your account setup. The first workflow performs the hosted smoke test.
 
-## Local evidence
-
-The final local check passes145 tests, the committed Chromium application walkthrough passes, and all five workflow definitions pass actionlint. The standalone test-signed ARM64 APK was rebuilt and its signature/checksum verified. Android and iOS JavaScript exports passed. The GitHub Android APK and macOS/Xcode iOS simulator workflows have also completed successfully. Render/Netlify hosting and signed EAS builds still require your account setup.
-
-## Verification limits and references
-
-The API image was also smoke-tested locally as nonroot with a custom port, actual session/photo write, restart and cleanup. Startup verifies upload-directory write access before becoming healthy. Deployment helper tests mock provider HTTP responses and prove exact-SHA/backend readiness, failure propagation, ZIP upload/promotion, stale-release rejection, cross-profile API separation, scoped session/role probes and hosted-photo-write failure blocking. YAML/TOML/JSON are locally parsed. Native Android and JS exports can be locally built; a Linux checkout cannot execute Xcode. GitHub native builds were verified without signing credentials. Render/Netlify deployments and signed EAS builds require the credentials/resources above and must be verified after setup.
-
-Primary references: [Render Blueprint fields](https://render.com/docs/blueprint-spec), [Render deploy API](https://api-docs.render.com/reference/create-deploy), [Render persistent disks](https://render.com/docs/disks), [Netlify ZIP deploy API](https://docs.netlify.com/api-and-cli-guides/api-guides/get-started-with-api/), [Expo simulator builds](https://docs.expo.dev/build-reference/simulators/), [Expo build images](https://docs.expo.dev/build-reference/infrastructure/), [SDK58 minimum platform versions](https://docs.expo.dev/versions/v58.0.0/), [Expo iOS submission](https://docs.expo.dev/submit/ios/), and [GitHub macOS images](https://github.com/actions/runner-images).
+Primary references: [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Express/functions](https://vercel.com/docs/frameworks/backend/express), [function limits](https://vercel.com/docs/functions/limitations), [request headers](https://vercel.com/docs/headers/request-headers), [cron jobs](https://vercel.com/docs/cron-jobs), [CLI deployments](https://vercel.com/docs/cli/deploy), [Cloudinary free plan](https://cloudinary.com/documentation/billing_and_plans), [server-side upload API](https://cloudinary.com/documentation/image_upload_api_reference), and [Atlas inactivity](https://www.mongodb.com/docs/atlas/pause-terminate-cluster/).
