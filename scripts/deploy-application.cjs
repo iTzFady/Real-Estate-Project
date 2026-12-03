@@ -149,7 +149,7 @@ async function smokeShowcase(config, overrides = {}) {
       );
     if (!listing) throw new Error("Guest owner inventory is unavailable");
     const image = Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jN1sAAAAASUVORK5CYII=",
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=",
       "base64",
     );
     const form = new FormData();
@@ -165,7 +165,8 @@ async function smokeShowcase(config, overrides = {}) {
       updated.version !== listing.version + 1 ||
       !Array.isArray(updated.images) ||
       !updated.images.some(
-        (path) => typeof path === "string" && path.startsWith("uploads/showcase/"),
+        (path) => typeof path === "string" &&
+          (path.startsWith("uploads/showcase/") || /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(path)),
       )
     )
       throw new Error("Guest photo write did not complete");
@@ -278,4 +279,4 @@ if (require.main === module)
     console.error(error.message);
     process.exitCode = 1;
   });
-module.exports = { settings, deployBackend, deployWeb, smokeShowcase, signedBuildApiUrl };
+module.exports = { settings, deployBackend, deployWeb, smokeShowcase, signedBuildApiUrl, revision };

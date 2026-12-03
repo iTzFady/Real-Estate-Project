@@ -11,3 +11,5 @@ Acceptance:
 - Document exact free-account setup, secrets, limits and recovery, without paid-provider instructions on the primary path.
 
 Slices: cloud storage + tests; serverless runtime + tests; Vercel configuration/delivery; docs and full verification.
+
+Local verification:159 tests pass (133 API +26 tooling), committed browser walkthrough passes, API-only install passes, all five workflows pass actionlint, and deployment JSON matches the official Vercel property schema. Hosted provider verification remains an owner setup step.
