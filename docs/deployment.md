@@ -18,7 +18,7 @@ cd deploy/vercel-placeholder
 npx --workspaces=false vercel@68.5.0 deploy --prod
 ```
 
-In the CLI prompts, choose your personal Hobby scope and create a project named, for example, `real-estate-web`. Accept static hosting with no framework/build command. This publishes a small Real Estate setup page and reserves the web address before the API is ready. Copy the production HTTPS origin printed by Vercel. Use that exact origin as `APP_WEB_URL` and `CLIENT_URL` later, without a path/trailing slash.
+In the CLI prompts, choose your personal Hobby scope and create a project named, for example, `real-estate-web`. Accept static hosting with no framework/build command. This publishes the Real Estate landing page and reserves the web address before the API is ready. Its entry links open the experience section until the connected app is deployed. Copy the production HTTPS origin printed by Vercel. Use that exact origin as `APP_WEB_URL` and `CLIENT_URL` later, without a path/trailing slash.
 
 The CLI writes an ignored `.vercel/project.json` in this folder. Read its `projectId` and `orgId`; these are the web project ID and your Vercel scope ID. Keep this file local. In the web project's settings keep **Root Directory** at the project root, framework **Other**, and no install/build commands. GitHub will upload a prepared static directory. Do not connect a second automatic Git deployment pipeline.
 
@@ -96,7 +96,7 @@ Add these repository **Actions variables**:
 
 No Render/Netlify tokens or service IDs are used by the default workflow. Existing optional provider helpers/Blueprint remain available for older setups, but must not be enabled alongside this pipeline.
 
-Run **Actions → Deploy web and API → Run workflow** on `master`/your default branch. It checks out an exact revision, runs tests/lint/audit, exports the connected web app and deploys the API. It requires matching `/health` revision, five guest roles, six listings and a real Cloudinary photo write followed by session cleanup. Only then does it deploy the static web project and verify `/release.json` matches the same commit. A provider failure stops publication; provider credentials are not printed.
+Run **Actions → Deploy web and API → Run workflow** on `master`/your default branch. It checks out an exact revision, runs tests/lint/audit, exports the connected web app and deploys the API. It requires matching `/health` revision, five guest roles, six listings and a real Cloudinary photo write followed by session cleanup. Only then does it package the landing at `/`, connect its entry links to `/welcome`, retain the Expo shell for app routes, deploy the static web project and verify `/release.json` matches the same commit. A provider failure stops publication; provider credentials are not printed.
 
 Future successful **push** runs of **Verify application** on the default branch trigger this workflow automatically. It rejects fork/PR deployment events and ignores superseded revisions. The two projects remain separate so a failed API smoke test cannot publish the next web build. First manual bootstrap deployments reserve URLs; later deployments use CI exclusively.
 

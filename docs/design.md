@@ -19,3 +19,8 @@ The showcase entry places its start/continue action directly below the headline 
 ## Application identity
 
 The installed app, welcome screen, splash screen and favicon use Real Estate branding. A committed SVG house mark in `apps/mobile/assets/brand` is exported to opaque iOS/app icons, transparent Android adaptive/themed assets and a splash mark. Regenerate the PNGs with `node scripts/generate-brand.cjs` after installing Chromium for Playwright. These replace the framework starter icon; preview application IDs remain separate to allow side-by-side installation without changing the product display name.
+
+
+## Public landing page
+
+`deploy/vercel-placeholder` is the canonical, self-contained product landing page. Warm white, navy/blue, locally hosted Manrope, the existing property photograph and an actual marketplace screenshot give it a consistent product identity without fabricated testimonials or listing claims. The layout introduces property discovery, inquiries and agency workflows, with mobile modal navigation, native FAQ disclosure, visible keyboard focus, scroll entrances and reduced-motion support. Its first deployment works without an API. Verified web delivery preserves this page at `/` and opens the Expo experience at `/welcome`; app deep links retain their separate SPA shell.
