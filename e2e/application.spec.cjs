@@ -217,6 +217,12 @@ test("landing navigation is responsive, keyboard accessible and respects reduced
     const bounds = await page.locator(".hero-cta").boundingBox();
     expect(bounds.y + bounds.height).toBeLessThan(844);
   }
+  await expect(page.locator("[data-android-link]")).toHaveAttribute(
+    "href",
+    "https://github.com/iTzFady/Real-Estate-Project/releases/latest/download/real-estate.apk",
+  );
+  await expect(page.locator("[data-android-link]")).toContainText("Download Android APK");
+  await expect(page.locator("#get-app")).toContainText("iOS Simulator");
   await page.setViewportSize({ width: 390, height: 844 });
   const toggle = page.getByRole("button", { name: "Open navigation" });
   await toggle.click();

@@ -13,14 +13,14 @@ Optional repository configuration:
 | Setting                                 | Purpose                                                                            |
 | --------------------------------------- | ---------------------------------------------------------------------------------- |
 | Variable `PREVIEW_API_URL`              | Hosted preview API; unset produces the offline demo                                |
-| Variable `PUBLISH_PREVIEW_RELEASE=true` | Opt in to attaching the APK/checksum to a public prerelease on the default branch  |
+| Variable `PUBLISH_PREVIEW_RELEASE=true` | Opt in to attaching the APK/checksum to a public release on the default branch  |
 | Secret `PREVIEW_GOOGLE_MAPS_API_KEY`    | Optional embedded Android maps; otherwise a coordinate/OpenStreetMap link is shown |
 
 Restrict any Google Maps key to the preview Android package and its signing certificate. A Maps key in an app is public build configuration, not a hidden server secret. The preview package is `com.faaady.realestateapp.preview`; production uses `com.faaady.realestateapp`. Without a key, maps do not instantiate a native Google map, avoiding missing-key startup failures on detail pages.
 
-By default, download the ZIP from the successful workflow run and install its APK. Artifact downloads typically require GitHub login/repository access. If the repository is public, opt-in prerelease publication gives testers a normal browser download without that login requirement. Private repository releases remain private. Publication is deliberately off until the maintainer sets the variable. Rerunning a workflow updates its existing preview release assets; it never replaces production tags.
+By default, download the ZIP from the successful workflow run and install its APK. Artifact downloads typically require GitHub login/repository access. If the repository is public, opt-in release publication gives testers a normal browser download without that login requirement. Private repository releases remain private. Publication is deliberately off until the maintainer sets the variable. Rerunning a workflow updates its existing preview release assets; it never replaces production tags.
 
-Preview builds use Expo's generated **test signing key**. They bundle JavaScript and work without Expo Go/Metro. Never distribute them as production/store builds. GitHub artifacts expire after 30 days; published prereleases remain until the maintainer removes them. See [tester instructions](tester-guide.md).
+Preview builds use Expo's generated **test signing key**. They bundle JavaScript and work without Expo Go/Metro. Never distribute them as production/store builds. GitHub artifacts expire after 30 days; published releases remain until the maintainer removes them. See [tester instructions](tester-guide.md).
 
 ## Signed production builds with Expo Services
 
