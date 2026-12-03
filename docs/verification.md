@@ -2,7 +2,7 @@
 
 ## Product landing page
 
-The root check passes163 tests (134 API +29 tooling), and all three committed browser tests pass. The new public landing remains at `/` after deployment; `/welcome` and other application routes use a preserved Expo shell. Packaging tests verify repeated preparation and a fresh Expo export both keep the correct shell. Browser checks cover the landing entry into the actual guest flow, remote photos,320/390/768/1024/1440 layouts, mobile dialog navigation/Escape focus return, FAQ disclosure and reduced motion. Standalone Chromium checks also confirmed local image/font loads and a clean console/network.
+The root check passes163 tests (134 API +29 tooling), and all three committed browser tests pass. The new public landing remains at `/` after deployment; `/welcome` and other application routes use a preserved Expo shell. Packaging tests verify repeated preparation and a fresh Expo export both keep the correct shell. Browser checks cover the landing entry into the actual guest flow, remote photos,320/390/768/1024/1440 layouts, mobile dialog navigation/Escape focus return, FAQ disclosure and reduced motion. Standalone Chromium checks also confirmed local image/font loads and a clean console/network. The standalone landing was then published to [Vercel](https://real-estate-teal-eight.vercel.app) and verified in Chromium at390/1440 with successful HTML/CSS/font requests and working FAQ disclosure. The first publish attempt inherited the ancestor API configuration; explicit `--local-config` fixed it and is now required by the delivery helper and manual commands. Connected API/Cloudinary deployment remains an owner setup step.
 
 
 ## Free hosting migration
