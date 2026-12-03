@@ -241,7 +241,16 @@ async function cleanupExpired(limit = 50) {
   const rows = await Session.find({ expiresAt: { $lte: new Date() } })
     .select("_id")
     .limit(limit);
-  for (const row of rows) await remove(row._id);
+  let failed = 0;
+  for (const row of rows) {
+    try {
+      await remove(row._id);
+    } catch {
+      failed++;
+    }
+  }
+  if (failed) console.error(JSON.stringify({ event: "showcase_cleanup_failed", count: failed }));
+  return { removed: rows.length - failed, failed };
 }
 function startCleanupWorker() {
   let running = false;

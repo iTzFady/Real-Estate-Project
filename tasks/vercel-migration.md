@@ -12,4 +12,4 @@ Acceptance:
 
 Slices: cloud storage + tests; serverless runtime + tests; Vercel configuration/delivery; docs and full verification.
 
-Local verification:159 tests pass (133 API +26 tooling), committed browser walkthrough passes, API-only install passes, all five workflows pass actionlint, and deployment JSON matches the official Vercel property schema. Hosted provider verification remains an owner setup step.
+Local verification:162 tests pass (134 API +28 tooling), both committed browser tests pass, API-only install passes, all five workflows pass actionlint, and deployment JSON matches the official Vercel property schema. Hosted provider verification remains an owner setup step.

@@ -773,8 +773,9 @@ describe("isolated guest workspaces", { concurrency: false }, () => {
       assert.ok(await sessions.Session.findById(id));
       await Asset.updateOne({ _id: pending._id }, { $set: { pendingUntil: new Date(0) } });
       failDestroy = true;
-      await assert.rejects(sessions.cleanupExpired());
+      assert.equal((await sessions.cleanupExpired()).failed, 1);
       assert.ok(await sessions.Session.findById(id));
+      assert.equal((await start()).roles.length, 5);
       failDestroy = false;
       await sessions.cleanupExpired();
       assert.equal(await Asset.countDocuments({ showcaseSession: id }), 0);
@@ -788,6 +789,27 @@ describe("isolated guest workspaces", { concurrency: false }, () => {
       delete process.env.CLOUDINARY_API_KEY;
       delete process.env.CLOUDINARY_API_SECRET;
     }
+  });
+  it("a pending photo in an expired workspace does not block unrelated visitors or other cleanup", async () => {
+    const first = await start(),
+      other = await start();
+    const sessions = require("../services/showcase");
+    const Asset = require("../models/UploadAsset");
+    const id = (await User.findById(first.roles[0].id)).showcaseSession;
+    const otherId = (await User.findById(other.roles[0].id)).showcaseSession;
+    await Asset.create({
+      publicId: "real-estate/pending",
+      showcaseSession: id,
+      pendingUntil: new Date(Date.now() + 60000),
+    });
+    await sessions.Session.updateMany(
+      { _id: { $in: [id, otherId] } },
+      { $set: { expiresAt: new Date(0) } },
+    );
+    const third = await start();
+    assert.equal(third.roles.length, 5);
+    assert.ok(await sessions.Session.findById(id));
+    assert.equal(await sessions.Session.findById(otherId), null);
   });
   it("protects daily maintenance with the configured bearer secret", async () => {
     process.env.CRON_SECRET = "maintenance-test-secret";
