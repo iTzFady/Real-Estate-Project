@@ -8,6 +8,16 @@ Free plans have finite limits and no uptime guarantee. This setup avoids a conti
 
 Create free accounts on Vercel, MongoDB Atlas and Cloudinary. Use your personal GitHub repository for Vercel Hobby. You do not need Render, Netlify, a custom domain, an email provider, Expo or Apple accounts for web/APK/simulator access. Signed iPhone distribution has separate account requirements below. Keep all secret values in the provider/GitHub dashboards, not in chat or committed files.
 
+## Current deployment path
+
+Use [native Vercel Git deployment](vercel-git-deploy.md) for the existing connected projects. Its separate monorepo roots and matching-revision web gate replace the optional token-based CLI path below. Do not configure both paths simultaneously. The public installation retains isolated guest access; permanent accounts require the additional operator/email gates in the [launch checklist](launch-checklist.md).
+
+Android permanent signing is configured separately from the old preview key; see [Android production](android-production.md). See [encrypted recovery and health](recovery.md) for backup credentials, retention and monitoring. Owner-private recovery files must be copied off-machine before considering their ownership handoff complete.
+
+## Alternative CLI deployment setup
+
+The remaining numbered instructions describe the explicit CLI/GitHub-token alternative. They are useful for new installations that choose this path instead of native Git. Its root-directory and Git-disabled settings intentionally differ from the native Git guide.
+
 ## 1. Create the web project and reserve its URL
 
 Install Node22, clone the repository and run `npm ci`. Sign into Vercel's CLI using your own account:

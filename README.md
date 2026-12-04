@@ -1,7 +1,7 @@
 # Real Estate
 
 [![CI](https://github.com/iTzFady/Real-Estate-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/iTzFady/Real-Estate-Project/actions/workflows/ci.yml)
-[Android app](https://github.com/iTzFady/Real-Estate-Project/actions/workflows/android-preview.yml) · [iOS app](https://github.com/iTzFady/Real-Estate-Project/actions/workflows/ios-simulator.yml) · [Downloads](https://github.com/iTzFady/Real-Estate-Project/releases)
+[Android app](https://github.com/iTzFady/Real-Estate-Project/actions/workflows/android-production.yml) · [iOS app](https://github.com/iTzFady/Real-Estate-Project/actions/workflows/ios-simulator.yml) · [Downloads](https://github.com/iTzFady/Real-Estate-Project/releases)
 
 A property marketplace for buyers and agency teams. Discover homes across countries, send inquiries, manage property listings and follow up with customers from one workspace. Built with Expo SDK58 / React Native, Express5 and MongoDB in a single npm workspace.
 
@@ -67,9 +67,9 @@ Install the browser once with `npx playwright install chromium` before `npm run 
 
 Follow [deployment setup](docs/deployment.md) once to configure MongoDB Atlas Free, Vercel Hobby and Cloudinary Free plus the GitHub secrets and variables. The setup guide lists every required value.
 
-A verified default-branch push updates the Vercel API, checks its exact revision and performs a temporary-session/photo-write smoke test, then publishes the matching web build on Vercel. Mobile updates build a standalone Android APK and an unsigned iOS simulator app on GitHub. Optional EAS workflows produce signed Android/iOS store builds; physical-iPhone distribution requires Apple signing/TestFlight setup.
+The protected default branch deploys through Vercel’s native Git connection using separate API and web roots; no GitHub Vercel token is needed for this path. The web build waits for the matching API revision and a temporary-session/photo-write smoke before publication. See [Git deployment](docs/vercel-git-deploy.md). Android production automation builds a permanently signed APK/AAB and tests startup before publishing; [signing and recovery](docs/android-production.md) describes ownership. GitHub also builds an unsigned iOS simulator app. Physical-iPhone distribution requires Apple signing/TestFlight setup.
 
-The public root is the Real Estate landing page; **Explore properties** opens the application at `/welcome`. The landing page stays in place on later deployments. The hosted URL belongs to your configured Vercel web project. No cloud deployment or signed store submission is implied by local build results. Technical guest-data boundaries and account-based deployment requirements are documented separately from the application interface.
+The public root is the Real Estate landing page; **Explore properties** opens the mode-aware application entry at `/app`. The landing page stays in place on later deployments. The hosted URL belongs to your configured Vercel web project. No cloud deployment or signed store submission is implied by local build results. Technical guest-data boundaries and account-based deployment requirements are documented separately from the application interface.
 
 ```mermaid
 flowchart LR
