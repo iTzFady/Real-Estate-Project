@@ -8,6 +8,11 @@ async function prepareWeb(directory, revision, apiOrigin) {
   const current = await fs.readFile(path.join(directory, "index.html"), "utf8");
   if (!current.includes('name="real-estate-page"')) await fs.writeFile(appShell, current);
   else await fs.access(appShell);
+  const shell = await fs.readFile(appShell, "utf8");
+  if (shell.includes('id="root"') && !shell.includes('id="app-bootstrap-recovery"')) {
+    const recovery = await fs.readFile(path.join(root,"deploy/vercel/app-bootstrap.html"),"utf8");
+    await fs.writeFile(appShell, shell.replace('</body>', recovery+'\n</body>'));
+  }
   const template = path.join(root, "deploy/vercel-placeholder");
   const landing = (await fs.readFile(path.join(template, "index.html"), "utf8")).replace(
     /<a\b[^>]*\bdata-app-link\b[^>]*>/g,
