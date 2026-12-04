@@ -5,8 +5,11 @@ async function main() {
     signal: AbortSignal.timeout(10000),
     redirect: "error",
   });
-  if (!response.ok || (await response.json()).status !== "ok")
+  const body = await response.json();
+  if (!response.ok || body.status !== "ok")
     throw new Error("Backend readiness check failed");
+  if (process.env.APP_RELEASE_MODE === "accounts" && body.features?.permanentAccounts !== true)
+    throw new Error("The selected API is not configured for permanent accounts");
   console.log("Backend readiness check passed");
 }
 main().catch((error) => {
