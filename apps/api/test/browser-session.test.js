@@ -37,6 +37,8 @@ test('guest browser role switching retains its opaque session and isolation; end
  assert.equal(swapped.body.token,undefined);assert.equal(swapped.body.session,true);
  assert.equal(swapped.headers['set-cookie'],undefined);
  const profile=await web(agent.get('/api/users/profile')).expect(200);assert.equal(String(profile.body.id),role.id);
+ const withoutHint=await agent.post('/api/showcase/role').set('Origin','http://localhost:4173').send({userId:role.id}).expect(200);
+ assert.equal(typeof withoutHint.body.token,'undefined');assert.equal(withoutHint.body.session,true);
  await web(agent.delete('/api/showcase/session')).expect(204);
  await request(app).get('/api/users/profile').set('Cookie',cookie).expect(401);
 });

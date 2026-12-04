@@ -30,7 +30,8 @@ async function authenticate(req) {
   return {id:String(session.user),tokenVersion:session.tokenVersion,exp:Math.floor(session.expiresAt.getTime()/1000)};
 }
 async function response(req,res,data,{reuse=false}={}) {
-  if(req.get('X-Client-Platform')!=='web')return data;
+  // Cookie authentication fixes the transport even if a caller omits the UI hint.
+  if(!req.browserSessionId && req.get('X-Client-Platform')!=='web')return data;
   requireOrigin(req);
   const decoded=jwt.verify(data.token,process.env.JWT_SECRET,{algorithms:['HS256']});
   if(!decoded.exp || decoded.exp*1000<=Date.now())v.fail('Session expired',401);
