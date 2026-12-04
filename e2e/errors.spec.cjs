@@ -35,3 +35,20 @@ test("reduced motion keeps the welcome action visible and usable", async ({ page
   await page.getByRole("button", { name: "Confirm sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/welcome$/);
 });
+
+test("browser sessions survive reload without a JavaScript-stored bearer credential", async ({page})=>{
+ await page.goto("/app");
+ await page.getByRole("button",{name:"Explore properties",exact:true}).click();
+ await expect(page.getByText("Property marketplace",{exact:true}).filter({visible:true})).toBeVisible();
+ expect((await page.evaluate(()=>Object.keys(localStorage))).some(key=>/userToken/i.test(key))).toBe(false);
+ const metadata=(await page.context().cookies()).map(({name,httpOnly,sameSite})=>({name,httpOnly,sameSite}));
+ expect(metadata).toContainEqual({name:"realestate_session",httpOnly:true,sameSite:"Lax"});
+ await page.reload();
+ await expect(page.getByText("Property marketplace",{exact:true}).filter({visible:true})).toBeVisible();
+ await page.getByRole("button",{name:"Switch workspace",exact:true}).filter({visible:true}).click();
+ await page.getByRole("button",{name:"Sign out",exact:true}).click();
+ await page.getByRole("button",{name:"Confirm sign out",exact:true}).click();
+ await expect(page).toHaveURL(/\/welcome$/);
+ await page.reload();
+ await expect(page.getByRole("button",{name:"Explore properties",exact:true})).toBeVisible();
+});

@@ -1,7 +1,7 @@
 // Token identity and persistent writes are serialized to protect newer sessions
 // from responses that were started with an older bearer token.
 function createSessionStore(storage, demo = false) {
-  let state = { token: null, loading: true },
+  let state = { token: null, loading: true, error: null },
     latest = null,
     committed = null,
     queue = Promise.resolve(),
@@ -9,7 +9,7 @@ function createSessionStore(storage, demo = false) {
     revision = 0;
   const listeners = new Set();
   const publish = (value) => {
-    state = value;
+    state = { error: null, ...value };
     for (const listener of listeners) listener();
   };
   const write = (operation) => {
@@ -36,7 +36,8 @@ function createSessionStore(storage, demo = false) {
           }
         })
         .catch((error) => {
-          if (revision === initialRevision) publish({ token: null, loading: false });
+          initialization = null;
+          if (revision === initialRevision) publish({ token: null, loading: false, error: true });
           throw error;
         });
       return initialization;

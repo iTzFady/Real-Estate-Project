@@ -6,13 +6,13 @@ export function TokenProvider({ children }) {
   const [store] = useState(() =>
     createSessionStore(storage, process.env.EXPO_PUBLIC_DEMO_MODE === "true"),
   );
-  const { token, loading } = useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
+  const { token, loading, error } = useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
   useEffect(() => {
-    store.initialize().catch(console.error);
+    store.initialize().catch(() => {});
   }, [store]);
   return (
     <TokenContext.Provider
-      value={{ token, loading, setToken: store.save, removeToken: store.clear }}
+      value={{ token, loading, error, retry: () => store.initialize().catch(() => {}), setToken: store.save, removeToken: store.clear }}
     >
       {children}
     </TokenContext.Provider>

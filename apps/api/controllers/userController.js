@@ -51,11 +51,11 @@ exports.login = async (req, res) => {
       jwtid: randomUUID(),
     },
   );
-  res.json({
+  res.json(await require("../services/browserSession").response(req, res, {
     token,
     user: { id: user._id, name: user.name, role: user.role },
     code: "LOGIN_SUCCESSFUL",
-  });
+  }));
 };
 exports.getProfile = (req, res) =>
   res.json({
@@ -71,6 +71,10 @@ exports.getProfile = (req, res) =>
 exports.verifyToken = (req, res) => res.json({ valid: true });
 
 exports.logout = async (req, res) => {
+  if (req.browserSessionId) {
+    await require("../services/browserSession").clear(req,res);
+    return res.status(204).send();
+  }
   // Expiring tokens created by this API have exp; reject nonexpiring legacy JWTs.
   if (!Number.isFinite(req.tokenExpiresAt)) v.fail("Token has no expiration");
   await require("../models/RevokedToken").updateOne(

@@ -227,6 +227,7 @@ async function remove(id) {
     await Inquiry.deleteMany({ agency: { $in: ids } }, { session });
     await Listing.deleteMany({ showcaseSession: value }, { session });
     await Agency.deleteMany({ showcaseSession: value }, { session });
+    await require("../models/BrowserSession").deleteMany({ showcaseSession: value }, { session });
     await User.deleteMany({ showcaseSession: value }, { session });
     // Retain the expired parent until file cleanup succeeds so worker retries failures safely.
   });
