@@ -1,7 +1,7 @@
 # Real Estate
 
 [![CI](https://github.com/iTzFady/Real-Estate-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/iTzFady/Real-Estate-Project/actions/workflows/ci.yml)
-[Android app](https://github.com/iTzFady/Real-Estate-Project/actions/workflows/android-production.yml) · [iOS app](https://github.com/iTzFady/Real-Estate-Project/actions/workflows/ios-simulator.yml) · [Downloads](https://github.com/iTzFady/Real-Estate-Project/releases)
+[Web app](https://real-estate-teal-eight.vercel.app) · [Download Android APK](https://github.com/iTzFady/Real-Estate-Project/releases/latest/download/real-estate.apk) · [Android builds](https://github.com/iTzFady/Real-Estate-Project/actions/workflows/android-production.yml) · [iOS app](https://github.com/iTzFady/Real-Estate-Project/actions/workflows/ios-simulator.yml) · [Downloads](https://github.com/iTzFady/Real-Estate-Project/releases)
 
 A property marketplace for buyers and agency teams. Discover homes across countries, send inquiries, manage property listings and follow up with customers from one workspace. Built with Expo SDK58 / React Native, Express5 and MongoDB in a single npm workspace.
 

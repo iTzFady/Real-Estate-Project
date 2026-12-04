@@ -1,0 +1,77 @@
+name: Recover verified Android publication
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Original Android production run with successful signing and startup checks
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: android-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    env:
+      CANDIDATE_RUN_ID: ${{ inputs.run_id }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      EXPECTED_SIGNER_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+      - name: Verify original pipeline evidence and runtime source identity
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/android-release-recovery.cjs prepare
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          run-id: ${{ steps.candidate.outputs.run }}
+          github-token: ${{ github.token }}
+          name: android-production-candidate-${{ steps.candidate.outputs.version }}
+          path: artifacts/production
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v4.0.4
+      - name: Independently verify original signatures, package, version, architectures and checksums
+        run: node scripts/android-release-recovery.cjs verify
+      - name: Publish immutable verified downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-production-v${ANDROID_VERSION_CODE}-${CANDIDATE_RUN_ID}"
+          HEAD_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
+          test "$HEAD_SHA" = "$GITHUB_SHA"
+          if gh release view "$TAG" --json isDraft --jq '.isDraft' > artifacts/is-draft.txt 2>/dev/null; then
+            if [ "$(cat artifacts/is-draft.txt)" = 'false' ]; then
+              mkdir -p artifacts/existing
+              gh release download "$TAG" --pattern build.json --dir artifacts/existing
+              cmp artifacts/production/build.json artifacts/existing/build.json
+              exit 0
+            fi
+          fi
+          node scripts/android-production-version.cjs > artifacts/can-promote.txt
+          test "$(cat artifacts/can-promote.txt)" = 'true'
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/production/real-estate.apk artifacts/production/real-estate.aab artifacts/production/SHA256SUMS artifacts/production/build.json --clobber
+          else
+            gh release create "$TAG" artifacts/production/real-estate.apk artifacts/production/real-estate.aab artifacts/production/SHA256SUMS artifacts/production/build.json --target "$BUILD_SHA" --draft --title "Real Estate for Android · Release ${ANDROID_VERSION_CODE}" --notes-file docs/android-production.md
+          fi
+          HEAD_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
+          test "$HEAD_SHA" = "$GITHUB_SHA"
+          node scripts/android-production-version.cjs > artifacts/can-promote.txt
+          test "$(cat artifacts/can-promote.txt)" = 'true'
+          gh release edit "$TAG" --draft=false --latest
