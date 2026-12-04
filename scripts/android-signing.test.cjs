@@ -57,3 +57,13 @@ test('a rerun cannot promote a version below or equal to an already published pr
  assert.equal(canPromote(1,['android-hotfix-existing']),true);
  assert.throws(()=>canPromote(13,['android-production-unknown']));
 });
+
+const {publishedTags}=require('./android-production-version.cjs');
+test('release history uses CLI-compatible pagination and excludes drafts and prereleases across pages',()=>{
+ const execute=(command,args)=>{
+  assert.equal(command,'gh');assert.ok(args.includes('--paginate'));assert.ok(args.includes('--slurp'));assert.ok(!args.includes('--jq'));
+  return JSON.stringify([[{draft:false,prerelease:false,tag_name:'android-production-v12-123'}],[{draft:true,prerelease:false,tag_name:'android-production-v99-456'},{draft:false,prerelease:true,tag_name:'android-production-v98-789'}]]);
+ };
+ assert.deepEqual(publishedTags('owner/repo',execute),['android-production-v12-123']);
+ assert.throws(()=>publishedTags('owner/repo',()=>JSON.stringify([{}])));
+});

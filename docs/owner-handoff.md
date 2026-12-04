@@ -6,7 +6,7 @@ This page separates implemented application controls from the owner decisions ne
 
 - Atlas database, Cloudinary photo storage and Vercel API/web projects are already connected. Keep provider accounts on their selected free plans; all free services have limits and need occasional owner attention.
 - GitHub `master` requires application checks from GitHub Actions. Force push and deletion are blocked. The Android pipeline also verifies the candidate on an emulator before release.
-- Vercel web root is `apps/mobile`; API root is the repository root. Both use Node22. Native Git deployment needs no GitHub `VERCEL_TOKEN`. See [deployment](vercel-git-deploy.md).
+- Vercel web root is `apps/mobile`; API root is the repository root. Both use Node22. Git deployment needs no GitHub `VERCEL_TOKEN`; a protected branch-bound web hook is configured for API-first publication on the single build slot. See [deployment](vercel-git-deploy.md).
 - Permanent Android signing secrets and a pinned public certificate are configured in the protected GitHub `production` environment. The canonical package is `com.faaady.realestateapp`, separate from the older test-signed `.preview` package.
 - The database-backup encryption secret is provisioned in the same protected environment. Backups are deliberately disabled until a dedicated read-only database credential is supplied and recovery ownership is secured.
 
