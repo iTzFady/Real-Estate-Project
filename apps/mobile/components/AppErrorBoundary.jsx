@@ -12,12 +12,7 @@ export default function AppErrorBoundary({ retry }) {
       onAction={() => {
         // A reload also clears rejected lazy route imports cached by the browser.
         if (web)
-          window.location.assign(
-            process.env.EXPO_PUBLIC_SHOWCASE_MODE === "true" &&
-              process.env.EXPO_PUBLIC_DEMO_MODE !== "true"
-              ? "/welcome"
-              : "/",
-          );
+          window.location.assign("/app");
         else retry();
       }}
     />

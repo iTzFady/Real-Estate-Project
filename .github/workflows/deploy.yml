@@ -37,6 +37,7 @@ jobs:
       VERCEL_WEB_PROJECT_ID: ${{ vars.VERCEL_WEB_PROJECT_ID }}
       EXPO_PUBLIC_SHOWCASE_MODE: "true"
       EXPO_PUBLIC_DEMO_MODE: "false"
+      EXPO_PUBLIC_WEB_API_PROXY: "true"
       APP_VARIANT: production
     steps:
       - uses: actions/checkout@v7.0.1

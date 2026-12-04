@@ -159,3 +159,11 @@ curl -X POST http://localhost:3000/api/unit/create \
 curl 'http://localhost:3000/api/unit/search?userLat=30&userLng=31&radius=10&page=1&limit=20' \
   -H "Authorization: Bearer $TOKEN"
 ```
+
+## Browser sessions
+
+`GET /api/users/session` returns `{authenticated: false}` for an absent/expired session or `{authenticated: true}` for a valid session. It contains no credential or user profile. Unexpected storage failures remain 5xx.
+
+Browser clients send `X-Client-Platform: web` with credentials enabled. Login, guest creation and guest role switching return `session: true` instead of a bearer `token`; HttpOnly cookies carry authentication. Login rotates the opaque cookie, while guest role switching retains it. Cookie-authenticated mutations require the exact configured Origin. Production web clients should use the prepared same-origin `/api/*` proxy. Native clients retain the existing bearer contract and must continue storing credentials in SecureStore.
+
+Health responses additionally report `features.browserSessions`, `features.guestAccess` and `features.permanentAccounts` as public capability flags, with `Cache-Control: no-store`. These flags do not replace full deployment or email-delivery verification.

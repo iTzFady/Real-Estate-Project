@@ -17,6 +17,7 @@ import { useToken } from "@/context/TokenContext";
 import { useApi } from "@/hooks/useApi";
 import { useCatalog } from "@/hooks/useCatalog";
 import { colors } from "@/theme/tokens";
+import { browserSession } from "@/utility/apiConfig";
 import UnitItem from "./unitItem";
 import CatalogCard from "./CatalogCard";
 import MotionPressable from "./MotionPressable";
@@ -98,6 +99,11 @@ export default function CatalogScreen({ kind = "unit" }) {
       await api.post("/api/users/logout");
     } catch {
       revokeFailed = true;
+    }
+    if (browserSession && revokeFailed) {
+      setSigningOut(false);
+      Toast.show({ type: "error", text1: "Sign-out could not be confirmed", text2: "Reconnect and try again." });
+      return;
     }
     try {
       const cleared = await removeToken(token);
