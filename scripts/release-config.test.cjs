@@ -71,3 +71,12 @@ test("production app configuration cannot enable the sample adapter", () => {
       else process.env[name] = saved[name];
   }
 });
+
+test("Android release config preserves constructors used by WorkManager reflection", () => {
+  const configure = require("../apps/mobile/app.config.js");
+  const config = configure({ config: { plugins: [] } });
+  const plugin = config.plugins.find(p => Array.isArray(p) && p[0] === "expo-build-properties");
+  assert.ok(plugin, "Release constructor keep rules must survive Expo prebuild");
+  assert.match(plugin[1].android.extraProguardRules, /extends androidx\.room\.RoomDatabase\s*\{\s*<init>\(\);\s*\}/);
+  assert.match(plugin[1].android.extraProguardRules, /extends androidx\.work\.InputMerger\s*\{\s*<init>\(\);\s*\}/);
+});
