@@ -1,10 +1,15 @@
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const execute = promisify(execFile);
-const packageName = 'com.faaady.realestateapp.preview';
+function appPackage(env) {
+  const name = env.ANDROID_PACKAGE || 'com.faaady.realestateapp.preview';
+  if (!/^[a-zA-Z]\w*(?:\.[a-zA-Z]\w*)+$/.test(name)) throw new Error('Invalid Android application ID');
+  return name;
+}
 async function diagnostics(env = process.env) {
   // Only fresh CI emulators may publish screenshots or logs as public artifacts.
   const serial = env.ANDROID_SERIAL || 'emulator-5554';
+  const packageName = appPackage(env);
   if (env.CI !== 'true' || !/^emulator-\d+$/.test(serial)) return;
   const fs = require('node:fs/promises');
   const directory = 'artifacts/android-startup';
@@ -27,6 +32,7 @@ async function diagnostics(env = process.env) {
   await capture('exits.txt', ['shell', 'dumpsys', 'activity', 'exit-info', packageName]);
 }
 async function smokeAndroid(apk, env = process.env, overrides = {}) {
+  const packageName = appPackage(env);
   const runtime = {
     run: async (command, args) => {
       try {
@@ -41,7 +47,7 @@ async function smokeAndroid(apk, env = process.env, overrides = {}) {
     ...overrides,
   };
   const adb = args => runtime.run(env.ADB_PATH || 'adb', ['-s', env.ANDROID_SERIAL || 'emulator-5554', ...args]);
-  const expected = env.EXPO_PUBLIC_DEMO_MODE === 'true' ? 'Search catalog' : 'Explore properties';
+  const expected = env.EXPO_PUBLIC_DEMO_MODE === 'true' ? 'Search catalog' : env.EXPO_PUBLIC_SHOWCASE_MODE === 'false' ? 'Sign in' : 'Explore properties';
   const install = await adb(['install', '-r', apk]);
   if (!install.includes('Success')) throw new Error('Release APK installation did not succeed');
   await adb(['shell', 'am', 'force-stop', packageName]);

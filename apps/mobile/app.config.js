@@ -37,6 +37,7 @@ module.exports = ({ config }) => {
           },
         },
       ],
+      ...(process.env.ANDROID_SIGNING_ENABLED === "true" ? ["./plugins/withReleaseSigning.cjs"] : []),
       "expo-secure-store",
       [
         "expo-location",

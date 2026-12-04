@@ -29,3 +29,8 @@ test('Android smoke installs the actual APK and requires a rendered entry screen
   assert.ok(runtime.calls.filter(args => args.includes('pidof')).length >= 2);
   assert.ok(runtime.calls.every(args => args[0] === '-s' && args[1] === 'emulator-5554'));
 });
+test('Android smoke rejects an invalid application ID before running device commands', async () => {
+  const runtime=fixture();
+  await assert.rejects(smokeAndroid('app.apk',{ANDROID_PACKAGE:'invalid;package'},runtime),/application ID/);
+  assert.equal(runtime.calls.length,0);
+});
