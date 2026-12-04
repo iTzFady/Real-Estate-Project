@@ -60,7 +60,7 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "*": false,
+      "**": false,
       "master": true
     }
   },
