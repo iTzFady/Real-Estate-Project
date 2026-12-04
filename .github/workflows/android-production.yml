@@ -142,7 +142,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUILD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
-          TAG="android-production-${GITHUB_RUN_ID}"
+          TAG="android-production-v${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ID}"
           HEAD_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
           if [ "$HEAD_SHA" != "$BUILD_SHA" ]; then
             echo 'A newer source revision exists; this superseded release is not published.' >> "$GITHUB_STEP_SUMMARY"
@@ -156,12 +156,20 @@ jobs:
               echo 'The verified production release already exists; immutable assets are retained.' >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
+          fi
+          node scripts/android-production-version.cjs > artifacts/can-promote.txt
+          if [ "$(cat artifacts/can-promote.txt)" != 'true' ]; then
+            echo 'An equal or higher production version already exists; downgrade publication was skipped.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" artifacts/production/real-estate.apk artifacts/production/real-estate.aab artifacts/production/SHA256SUMS artifacts/production/build.json --clobber
           else
             gh release create "$TAG" artifacts/production/real-estate.apk artifacts/production/real-estate.aab artifacts/production/SHA256SUMS artifacts/production/build.json --target "$BUILD_SHA" --draft --title "Real Estate for Android · Release ${GITHUB_RUN_NUMBER}" --notes-file docs/android-production.md
           fi
           HEAD_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
-          if [ "$HEAD_SHA" = "$BUILD_SHA" ]; then
+          node scripts/android-production-version.cjs > artifacts/can-promote.txt
+          if [ "$HEAD_SHA" = "$BUILD_SHA" ] && [ "$(cat artifacts/can-promote.txt)" = 'true' ]; then
             gh release edit "$TAG" --draft=false --latest
           else
             echo 'Source changed during upload; the superseded draft was not promoted.' >> "$GITHUB_STEP_SUMMARY"

@@ -48,3 +48,12 @@ test('production preparation requires an explicit HTTPS mode and complete signin
   assert.throws(()=>settings({...env,ANDROID_KEYSTORE_PASSWORD:''}));
   assert.throws(()=>settings({...env,APP_API_URL:'http://localhost:3000'}));
 });
+const {canPromote}=require('./android-production-version.cjs');
+test('a rerun cannot promote a version below or equal to an already published production release',()=>{
+ const tags=['android-hotfix-existing','android-production-v12-1234'];
+ assert.equal(canPromote(11,tags),false);
+ assert.equal(canPromote(12,tags),false);
+ assert.equal(canPromote(13,tags),true);
+ assert.equal(canPromote(1,['android-hotfix-existing']),true);
+ assert.throws(()=>canPromote(13,['android-production-unknown']));
+});
