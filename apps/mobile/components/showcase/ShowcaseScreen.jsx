@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Image } from "expo-image";
-import Animated, { FadeInDown, ReduceMotion, useReducedMotion } from "react-native-reanimated";
+import { useReducedMotion } from "react-native-reanimated";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useApi } from "@/hooks/useApi";
 import { useToken } from "@/context/TokenContext";
@@ -118,10 +118,7 @@ export default function ShowcaseScreen() {
           <Text style={h.wordmark}>Real Estate.</Text>
           <Text style={h.navCaption}>Real estate, connected.</Text>
         </View>
-        <Animated.View
-          entering={FadeInDown.duration(320).reduceMotion(ReduceMotion.System)}
-          style={[h.hero, wide && h.wide]}
-        >
+        <View style={[h.hero, wide && h.wide]}>
           <View style={[h.copy, wide && h.columnWide]}>
             <Text style={h.eyebrow}>Properties for sale and rent</Text>
             <Text accessibilityRole="header" style={[h.title, wide && h.titleWide]}>
@@ -159,7 +156,7 @@ export default function ShowcaseScreen() {
               <Text style={h.quiet}>Explore homes and neighborhoods.</Text>
             </View>
           </View>
-        </Animated.View>
+        </View>
         <View style={h.guide}>
           <Text accessibilityRole="header" style={h.guideTitle}>
             Your next move, all in one place.

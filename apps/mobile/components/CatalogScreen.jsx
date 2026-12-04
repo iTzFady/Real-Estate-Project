@@ -10,7 +10,6 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useUser } from "@/context/UserContext";
@@ -68,17 +67,8 @@ export default function CatalogScreen({ kind = "unit" }) {
   const columns = width >= 1100 ? 3 : width >= 700 ? 2 : 1;
   const detail = kind === "unit" ? "units" : `${kind}s`;
   const renderItem = useCallback(
-    ({ item, index }) => (
-      <Animated.View
-        entering={
-          index < 6
-            ? FadeInDown.duration(360)
-                .delay(index * 35)
-                .reduceMotion(ReduceMotion.System)
-            : undefined
-        }
-        style={[s.cardSlot, { maxWidth: `${100 / columns}%` }]}
-      >
+    ({ item }) => (
+      <View style={[s.cardSlot, { maxWidth: `${100 / columns}%` }]}>
         {kind === "unit" ? (
           <UnitItem
             name={item.title}
@@ -96,7 +86,7 @@ export default function CatalogScreen({ kind = "unit" }) {
             onPress={() => router.push(`/${detail}/${item._id}`)}
           />
         )}
-      </Animated.View>
+      </View>
     ),
     [kind, columns, detail, router],
   );
@@ -159,10 +149,7 @@ export default function CatalogScreen({ kind = "unit" }) {
           <Text style={s.accountName}>{user?.name?.split(" ")[0] || "Account"}</Text>
         </MotionPressable>
       </View>
-      <Animated.View
-        entering={FadeInDown.duration(420).reduceMotion(ReduceMotion.System)}
-        style={s.hero}
-      >
+      <View style={s.hero}>
         <View style={s.eyebrow}>
           <View style={s.line} />
           <Text style={s.eyebrowText}>A PLACE TO BEGIN</Text>
@@ -205,7 +192,7 @@ export default function CatalogScreen({ kind = "unit" }) {
             </MotionPressable>
           ) : null}
         </View>
-      </Animated.View>
+      </View>
       <View style={s.tabs}>
         <MotionPressable style={s.tab} onPress={() => router.push("/marketplace")}>
           <Feather name="globe" size={16} color={colors.brand} />
