@@ -43,11 +43,13 @@ Presentation update: the product uses normal Real Estate branding, `/welcome`, E
 ## Production readiness upgrade
 
 - [x] R1: Repeatable native release gate and useful failure evidence. API35 candidate rendered; failure diagnostics distinguish app startup from system launcher ANR.
-- [ ] R2: Permanent Android signing and GitHub-native production builds. Identity provisioned and PR12 merged; first canonical signed APK/AAB build/publication still needs runtime evidence.
-- [ ] R3: Browser session hardening with native compatibility. HTTP/browser regressions pass; combined rollout and hosted cookie verification pending.
-- [ ] R4: Encrypted backups, restore rehearsal, operational health checks. Snapshot/BSON/schema/concurrent-restore regressions pass; production backup credential and scheduled evidence remain owner gates.
-- [ ] R5: Accurate production runbooks and owner setup evidence. Setup guides reconciled; final live release evidence pending.
+- [x] R2: Permanent Android signing and GitHub-native production builds. Canonical Release9 APK/AAB verified, API35 startup passed, and protected publication recovery47435983031 published unchanged signed artifacts. Off-machine key ownership remains an owner action.
+- [x] R3: Browser session hardening with native compatibility. HTTP/browser regressions and hosted Secure/HttpOnly cookie, reload, role switching and sign-out checks pass.
+- [x] R4: Encrypted backup/restore tooling and owner-controlled workflows delivered. Snapshot/BSON/schema/concurrent-restore regressions and disposable rehearsal pass; hosted health workflow passes. Backups remain disabled pending the owner’s dedicated Atlas credential and off-machine recovery-key copy.
+- [x] R5: Production runbooks reconciled with verified public release evidence and exact owner setup. Real-customer country/policy/mail-hosting gates remain explicit.
 
 See [production readiness plan](production-readiness.md). Public permanent-account activation is awaiting the owner's choice and email/provider configuration.
 
 Current 2026-12-04 implementation supersedes historical hosting/handoff notes above: Vercel native Git roots, HttpOnly browser sessions, permanent Android identity and encrypted recovery are documented in docs/owner-handoff.md. Real customer account activation remains gated; no historical test count is presented as the current release count.
+
+Release evidence: docs/owner-handoff.md and docs/verification.md. Public Android tag android-production-v9-47429089701; sourcefe01e1f signed startup verified; c176a48 API/web publication matched; API-first workflow47436008567 and publication recovery47435983031 succeeded. Initial publisher failure and its CLI fix are documented. A static pre-React recovery screen handles interrupted first-script downloads; its regression fails before the fix and passes after retry.
