@@ -9,11 +9,11 @@ const {
 } = require("../controllers/userController");
 const auth = require("../middleware/auth");
 const router = express.Router();
-router.use((req, res, next) => {
+router.use(async (req, res, next) => {
   const routePath = req.path.replace(/\/+$/, "").toLowerCase();
   if (
     process.env.SHOWCASE_ONLY === "true" &&
-    !["/profile", "/logout", "/verify"].includes(routePath)
+    !["/profile", "/logout", "/verify", "/session"].includes(routePath)
   ) {
     return res.status(403).json({
       message:
@@ -23,12 +23,17 @@ router.use((req, res, next) => {
   }
   if (
     process.env.SHOWCASE_ENABLED === "true" &&
-    req.header("Authorization") &&
+    (req.header("Authorization") || require("../services/browserSession").credential(req)) &&
     ["/register", "/login", "/forgot-password", "/reset-password", "/verify-email"].includes(
       routePath,
     )
   )
-    return auth(req, res, next);
+    try { await auth.resolve(req); }
+    catch(error) {
+      // Public credential/recovery routes must remain usable after revocation.
+      // Valid guest credentials still fail the route-permission check with 403.
+      if(error.status !== 401) return next(error);
+    }
   next();
 });
 
@@ -36,6 +41,13 @@ router.post("/register", require("../middleware/authLimit"), register);
 router.post("/login", require("../middleware/authLimit"), login);
 router.post("/logout", auth, logout);
 router.get("/profile", auth, getProfile);
+router.get("/session", async (req,res,next) => {
+  try { await auth.resolve(req); res.json({authenticated:true}); }
+  catch(error) {
+    if([401,403].includes(error.status)) return res.json({authenticated:false});
+    next(error);
+  }
+});
 router.get("/verify", auth, verifyToken);
 const account = require("../services/account");
 const authLimit = require("../middleware/authLimit");
