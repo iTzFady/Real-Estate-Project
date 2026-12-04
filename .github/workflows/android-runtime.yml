@@ -37,7 +37,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          disable-animations: true
+          disable-animations: false
           script: node scripts/smoke-android.cjs artifacts/real-estate.apk
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
