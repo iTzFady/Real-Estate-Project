@@ -64,5 +64,6 @@
       "master": true
     }
   },
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "ignoreCommand": "node ../../scripts/vercel-web-preflight.cjs"
 }
