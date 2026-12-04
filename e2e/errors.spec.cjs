@@ -52,3 +52,18 @@ test("browser sessions survive reload without a JavaScript-stored bearer credent
  await page.reload();
  await expect(page.getByRole("button",{name:"Explore properties",exact:true})).toBeVisible();
 });
+
+
+test("an interrupted initial script download offers recovery before React starts", async ({page})=>{
+ const bundles=/\/_expo\/static\/js\/web\/(?:entry|__common)-[^/]+\.js$/;
+ await page.clock.install();
+ await page.route(bundles,route=>route.abort("internetdisconnected"));
+ await page.goto("/app",{waitUntil:"domcontentloaded"});
+ await page.clock.fastForward(16000);
+ await expect(page.getByRole("heading",{name:"We couldn’t open the app."})).toBeVisible();
+ await page.screenshot({path:"artifacts/screenshots/bootstrap-recovery.png",fullPage:true});
+ await page.unroute(bundles);
+ await page.getByRole("button",{name:"Try again",exact:true}).click();
+ await expect(page.getByRole("button",{name:"Explore properties",exact:true})).toBeVisible();
+ await expect(page.locator("#app-bootstrap-recovery")).toHaveCount(0);
+});
