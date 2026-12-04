@@ -25,6 +25,18 @@ module.exports = ({ config }) => {
     },
     plugins: [
       ...config.plugins,
+      [
+        "expo-build-properties",
+        {
+          android: {
+            // WorkManager 2.9.1 (via maps) reflects on these constructors.
+            // AGP 9's R8 full mode removes them without explicit member rules.
+            extraProguardRules:
+              "-keep class * extends androidx.room.RoomDatabase { <init>(); }\n" +
+              "-keep class * extends androidx.work.InputMerger { <init>(); }",
+          },
+        },
+      ],
       "expo-secure-store",
       [
         "expo-location",
