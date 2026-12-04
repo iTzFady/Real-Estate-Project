@@ -1,0 +1,61 @@
+name: Hosted health and encrypted backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+    - cron: '31 3 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: hosted-operations
+  cancel-in-progress: false
+jobs:
+  health:
+    if: vars.ENABLE_HEALTH_CHECKS == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    env:
+      APP_API_URL: ${{ vars.APP_API_URL }}
+      APP_WEB_URL: ${{ vars.APP_WEB_URL }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+      - run: node scripts/check-hosted-health.cjs
+  backup:
+    if: >-
+      vars.ENABLE_DATABASE_BACKUPS == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.schedule == '31 3 * * *')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --workspace @real-estate/api --include-workspace-root=false
+      - name: Create encrypted database snapshot
+        env:
+          BACKUP_MONGO_URL: ${{ secrets.BACKUP_MONGO_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: node apps/api/scripts/recovery.js backup database.enc
+      - name: Rehearse archive on a disposable local database
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: node scripts/rehearse-recovery.cjs database.enc
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: encrypted-database-${{ github.run_id }}
+          path: database.enc
+          retention-days: 3
+          if-no-files-found: error
+      - name: Remove encrypted runner copy
+        if: always()
+        run: node -e 'require("node:fs").rmSync("database.enc",{force:true})'
