@@ -45,6 +45,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     environment: production
+    outputs:
+      showcase: ${{ steps.mode.outputs.showcase }}
     env:
       APP_VARIANT: production
       ANDROID_SIGNING_ENABLED: "true"
@@ -54,9 +56,6 @@ jobs:
       APP_RELEASE_MODE: ${{ inputs.mode || vars.ANDROID_RELEASE_MODE || 'hosted' }}
       APP_API_URL: ${{ vars.APP_API_URL }}
       PRODUCTION_API_URL: ${{ vars.PRODUCTION_API_URL }}
-      ANDROID_RELEASE_KEYSTORE_B64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_B64 }}
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       ANDROID_KEY_ALIAS: realestate
       EXPECTED_SIGNER_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
       BUILD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -69,8 +68,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Configure release mode and private signing file
-        run: node scripts/prepare-android-production.cjs
+      - name: Configure release mode
+        id: mode
+        run: node scripts/prepare-android-production.cjs --mode-only
       - run: node scripts/check-backend.cjs
       - run: npm ci
       - run: npm run check
@@ -83,14 +83,56 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6.4.1
         with:
           cache-provider: basic
+      - name: Restore private release signing material
+        env:
+          ANDROID_RELEASE_KEYSTORE_B64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: node scripts/prepare-android-production.cjs
       - name: Generate permanently signed production project
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         working-directory: apps/mobile
         run: npx expo prebuild --platform android --no-install
       - name: Build production APK and Play bundle
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         working-directory: apps/mobile/android
         run: ./gradlew assembleRelease bundleRelease --no-daemon --max-workers=2
       - name: Verify release identity and stage downloads
         run: node scripts/verify-android-production.cjs
+      - name: Remove signing material from runner
+        if: always()
+        run: node -e 'require("node:fs").rmSync(require("node:path").join(process.env.RUNNER_TEMP,"real-estate-release.p12"),{force:true})'
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: android-production-candidate-${{ github.run_number }}
+          path: artifacts/production/
+          retention-days: 30
+          if-no-files-found: error
+  runtime:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: "true"
+      ANDROID_PACKAGE: com.faaady.realestateapp
+      EXPO_PUBLIC_DEMO_MODE: "false"
+      EXPO_PUBLIC_SHOWCASE_MODE: ${{ needs.build.outputs.showcase }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: android-production-candidate-${{ github.run_number }}
+          path: artifacts/production
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -105,23 +147,14 @@ jobs:
           disable-animations: true
           script: node scripts/smoke-android.cjs artifacts/production/real-estate.apk
       - uses: actions/upload-artifact@v7.0.2
-        with:
-          name: android-production-${{ github.run_number }}
-          path: artifacts/production/
-          retention-days: 30
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
           name: android-production-diagnostics-${{ github.run_number }}
           path: artifacts/android-startup/
           retention-days: 7
           if-no-files-found: ignore
-      - name: Remove signing material from runner
-        if: always()
-        run: node -e 'if(process.env.ANDROID_KEYSTORE_PATH)require("node:fs").rmSync(process.env.ANDROID_KEYSTORE_PATH,{force:true})'
   publish:
-    needs: build
+    needs: runtime
     if: vars.PUBLISH_ANDROID_PRODUCTION == 'true'
     runs-on: ubuntu-24.04
     permissions:
@@ -135,7 +168,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v8.0.2
         with:
-          name: android-production-${{ github.run_number }}
+          name: android-production-candidate-${{ github.run_number }}
           path: artifacts/production
       - name: Publish verified production downloads
         env:
