@@ -1,0 +1,48 @@
+name: Verify Android release runtime
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/smoke-android*"
+      - ".github/workflows/android-runtime.yml"
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: "true"
+      EXPO_PUBLIC_DEMO_MODE: "false"
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+      - name: Fetch verified startup hotfix as a fixed regression fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts
+          gh release download android-hotfix-0bf9d98 --repo "$GITHUB_REPOSITORY" --dir artifacts --pattern real-estate.apk
+          echo '69cfc1a190b49f75506425639666c7b2334ce932141378556aa4211a522e634b  artifacts/real-estate.apk' | sha256sum -c -
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: node scripts/smoke-android.cjs artifacts/real-estate.apk
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: android-runtime-diagnostics
+          path: artifacts/android-startup/
+          retention-days: 7
+          if-no-files-found: ignore

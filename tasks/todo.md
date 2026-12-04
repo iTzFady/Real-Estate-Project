@@ -39,3 +39,13 @@ Remaining owner setup is in docs/deployment.md: push source, configure Atlas/Ren
 
 
 Presentation update: the product uses normal Real Estate branding, `/welcome`, Explore properties, and compact workspace/account controls. Deployment names are `deploy.yml`, `deployment`, `ENABLE_AUTO_DEPLOY`, `APP_API_URL`/`APP_WEB_URL`, hosted EAS profile and Android app APK (`real-estate.apk`). There is no portfolio/recruiter/demo presentation in product screens. Internal guest fixtures remain isolated and documented accurately. The browser regression explicitly checks the absence of those visible labels.
+
+## Production readiness upgrade
+
+- [ ] R1: Repeatable native release gate and useful failure evidence.
+- [ ] R2: Permanent Android signing and GitHub-native production builds.
+- [ ] R3: Browser session hardening with native compatibility.
+- [ ] R4: Encrypted backups, restore rehearsal, operational health checks.
+- [ ] R5: Accurate production runbooks and owner setup evidence.
+
+See [production readiness plan](production-readiness.md). Public permanent-account activation is awaiting the owner's choice and email/provider configuration.
