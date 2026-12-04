@@ -53,6 +53,7 @@ async function start() {
           APP_VARIANT: "development",
           CI: "1",
           EXPO_PUBLIC_DEMO_MODE: "false",
+          EXPO_PUBLIC_WEB_API_PROXY: "true",
           EXPO_PUBLIC_SHOWCASE_MODE: "true",
           EXPO_PUBLIC_API_URL: "http://127.0.0.1:39021",
         },
@@ -69,6 +70,13 @@ async function start() {
     .createServer(async (req, res) => {
       try {
         const name = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
+        if(name.startsWith('/api/')) {
+          const upstream=http.request({hostname:'127.0.0.1',port:39021,path:req.url,method:req.method,headers:{...req.headers,host:'127.0.0.1:39021'}},response=>{
+            res.writeHead(response.statusCode,response.headers);response.pipe(res);
+          });
+          upstream.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end()});
+          req.pipe(upstream);return;
+        }
         let file = path.resolve(output, `.${name}`);
         if (file !== output && !file.startsWith(output + path.sep)) {
           res.writeHead(400).end();

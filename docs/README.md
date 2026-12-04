@@ -4,6 +4,10 @@ Start with the [user guide](user-guide.md) and [one-time deployment/build setup]
 
 | Guide                                                          | Covers                                                                                       |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [Owner handoff](owner-handoff.md) | Configured infrastructure, private key ownership and remaining owner actions |
+| [Vercel Git deployment](vercel-git-deploy.md) | Token-free automatic deployment, separate project roots and publication gates |
+| [Android production](android-production.md) | Permanent signing, protected release builds, APK/AAB verification and key recovery |
+| [Database recovery](recovery.md) | Encrypted snapshots, isolated restore rehearsal, limits, health and owner setup |
 | [Deployment setup](deployment.md) | Exact hosting accounts/secrets, automatic web/API deployment, Android/iOS builds |
 | [User guide](user-guide.md) | Guest access and workspace workflows |
 | [ADR 0005](decisions/0005-free-serverless-hosting.md) | Default free Vercel/Atlas/Cloudinary hosting and serverless lifecycle |

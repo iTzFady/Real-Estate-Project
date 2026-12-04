@@ -38,7 +38,7 @@ function createApp() {
     next();
   });
   app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-  app.use(cors({ origin: settings.origins, credentials: false }));
+  app.use(cors({ origin: settings.origins, credentials: true }));
   app.use(express.json({ limit: "100kb" }));
   app.use(express.urlencoded({ extended: false, limit: "100kb" }));
   app.use("/assets", express.static(path.join(__dirname, "assets")));
@@ -71,9 +71,15 @@ function createApp() {
       .json({ status: result.failed ? "cleanup_pending" : "ok", ...result });
   });
   app.get("/health", (req, res) => {
+    res.setHeader("Cache-Control","no-store");
     const ready = mongoose.connection.readyState === 1;
     res.status(ready ? 200 : 503).json({
       status: ready ? "ok" : "unavailable",
+      features: {
+        browserSessions: true,
+        guestAccess: settings.showcaseEnabled,
+        permanentAccounts: settings.production && !settings.showcaseOnly && !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM && process.env.ACCOUNT_WEB_URL),
+      },
       revision:
         process.env.APP_REVISION ||
         process.env.VERCEL_GIT_COMMIT_SHA ||

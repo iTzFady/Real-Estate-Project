@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, View, Text, Pressable, useWindowDimensions } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
+import RecoveryScreen from "@/components/RecoveryScreen";
 export { default as ErrorBoundary } from "@/components/AppErrorBoundary";
 SplashScreen.preventAutoHideAsync();
 
@@ -20,7 +21,7 @@ function AppProviders() {
   const reduceMotion = useReducedMotion();
   const { width } = useWindowDimensions();
   const demo = process.env.EXPO_PUBLIC_DEMO_MODE === "true";
-  const { loading, token } = useToken();
+  const { loading, token, error: sessionError, retry: retrySession } = useToken();
   const [isOffline, setOfflineStatus] = useState(false);
 
   const [loaded, error] = useFonts({
@@ -53,6 +54,11 @@ function AppProviders() {
     );
   }
 
+  if (sessionError) return (
+    <RecoveryScreen code="Connection" title="We couldn’t check your session."
+      message="Check your connection and try again to return to the app."
+      action="Try again" onAction={retrySession} />
+  );
   const ProfileProvider = token ? UserProvider : GuestUserProvider;
   return (
     <ProfileProvider key={token || "guest"}>

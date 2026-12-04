@@ -42,10 +42,12 @@ Presentation update: the product uses normal Real Estate branding, `/welcome`, E
 
 ## Production readiness upgrade
 
-- [ ] R1: Repeatable native release gate and useful failure evidence.
-- [ ] R2: Permanent Android signing and GitHub-native production builds.
-- [ ] R3: Browser session hardening with native compatibility.
-- [ ] R4: Encrypted backups, restore rehearsal, operational health checks.
-- [ ] R5: Accurate production runbooks and owner setup evidence.
+- [x] R1: Repeatable native release gate and useful failure evidence. API35 candidate rendered; failure diagnostics distinguish app startup from system launcher ANR.
+- [ ] R2: Permanent Android signing and GitHub-native production builds. Identity provisioned and PR12 merged; first canonical signed APK/AAB build/publication still needs runtime evidence.
+- [ ] R3: Browser session hardening with native compatibility. HTTP/browser regressions pass; combined rollout and hosted cookie verification pending.
+- [ ] R4: Encrypted backups, restore rehearsal, operational health checks. Snapshot/BSON/schema/concurrent-restore regressions pass; production backup credential and scheduled evidence remain owner gates.
+- [ ] R5: Accurate production runbooks and owner setup evidence. Setup guides reconciled; final live release evidence pending.
 
 See [production readiness plan](production-readiness.md). Public permanent-account activation is awaiting the owner's choice and email/provider configuration.
+
+Current 2026-12-04 implementation supersedes historical hosting/handoff notes above: Vercel native Git roots, HttpOnly browser sessions, permanent Android identity and encrypted recovery are documented in docs/owner-handoff.md. Real customer account activation remains gated; no historical test count is presented as the current release count.

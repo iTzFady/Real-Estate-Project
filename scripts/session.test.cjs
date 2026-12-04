@@ -68,3 +68,13 @@ test("a failed newer save restores both UI and persistence to the last committed
   assert.equal(stored, "B");
   assert.equal(store.snapshot().token, "B");
 });
+test("a failed session bootstrap can be retried without reporting a false sign-in state", async () => {
+  let attempts=0;
+  const store=createSessionStore({getToken:async()=>{if(++attempts===1)throw Error("offline");return "valid-session"}});
+  await assert.rejects(store.initialize(),/offline/);
+  assert.equal(store.snapshot().error,true);
+  assert.equal(store.snapshot().loading,false);
+  await store.initialize();
+  assert.equal(store.snapshot().token,"valid-session");
+  assert.equal(store.snapshot().error,null);
+});
