@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, View, Text, Pressable, useWindowDimensions } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
+export { default as ErrorBoundary } from "@/components/AppErrorBoundary";
 SplashScreen.preventAutoHideAsync();
 
 function AppProviders() {
