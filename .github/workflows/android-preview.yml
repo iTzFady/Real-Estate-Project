@@ -79,6 +79,13 @@ jobs:
           disable-animations: true
           script: node scripts/smoke-android.cjs artifacts/real-estate.apk
       - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: android-startup-diagnostics-${{ github.run_number }}
+          path: artifacts/android-startup/
+          retention-days: 7
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: android-app-${{ github.run_number }}
           path: artifacts/

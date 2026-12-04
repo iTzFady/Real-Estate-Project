@@ -2,6 +2,30 @@ const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const execute = promisify(execFile);
 const packageName = 'com.faaady.realestateapp.preview';
+async function diagnostics(env = process.env) {
+  // Only fresh CI emulators may publish screenshots or logs as public artifacts.
+  const serial = env.ANDROID_SERIAL || 'emulator-5554';
+  if (env.CI !== 'true' || !/^emulator-\d+$/.test(serial)) return;
+  const fs = require('node:fs/promises');
+  const directory = 'artifacts/android-startup';
+  await fs.mkdir(directory, { recursive: true });
+  const capture = async (name, args, binary = false) => {
+    try {
+      const result = await execute(env.ADB_PATH || 'adb', ['-s', serial, ...args], {
+        timeout: 15000, maxBuffer: 2 * 1024 * 1024,
+        ...(binary ? { encoding: 'buffer' } : {}),
+      });
+      await fs.writeFile(`${directory}/${name}`, result.stdout);
+      return result.stdout;
+    } catch { return ''; }
+  };
+  await capture('screen.xml', ['shell', 'cat', '/sdcard/real-estate-smoke.xml']);
+  await capture('screen.png', ['exec-out', 'screencap', '-p'], true);
+  const pid = String(await capture('process.txt', ['shell', 'pidof', packageName])).trim();
+  if (/^\d+$/.test(pid))
+    await capture('app.log', ['logcat', '-d', '--pid', pid, '-t', '500', '-v', 'brief']);
+  await capture('exits.txt', ['shell', 'dumpsys', 'activity', 'exit-info', packageName]);
+}
 async function smokeAndroid(apk, env = process.env, overrides = {}) {
   const runtime = {
     run: async (command, args) => {
@@ -44,9 +68,10 @@ if (require.main === module) {
   if (!process.argv[2]) {
     console.error('Provide the release APK path');
     process.exitCode = 1;
-  } else smokeAndroid(process.argv[2]).then(() => console.log('Android release cold-start smoke passed')).catch(error => {
+  } else smokeAndroid(process.argv[2]).then(() => console.log('Android release cold-start smoke passed')).catch(async error => {
+    await diagnostics();
     console.error(error.message);
     process.exitCode = 1;
   });
 }
-module.exports = { smokeAndroid };
+module.exports = { smokeAndroid, diagnostics };
