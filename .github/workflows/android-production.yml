@@ -16,12 +16,32 @@ concurrency:
   group: android-production
   cancel-in-progress: false
 jobs:
-  build:
+  revision:
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
       (vars.ENABLE_ANDROID_PRODUCTION == 'true' && github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    outputs:
+      current: ${{ steps.current.outputs.current }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - id: current
+        run: |
+          HEAD_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
+          if [ "$HEAD_SHA" = "$BUILD_SHA" ]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'current=false' >> "$GITHUB_OUTPUT"
+            echo 'A newer source revision exists; this superseded build is skipped.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+  build:
+    needs: revision
+    if: needs.revision.outputs.current == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     environment: production
@@ -106,6 +126,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    env:
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -121,4 +143,26 @@ jobs:
           BUILD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           TAG="android-production-${GITHUB_RUN_ID}"
-          gh release create "$TAG" artifacts/production/real-estate.apk artifacts/production/real-estate.aab artifacts/production/SHA256SUMS artifacts/production/build.json --target "$BUILD_SHA" --latest --title "Real Estate for Android · Release ${GITHUB_RUN_NUMBER}" --notes-file docs/android-production.md
+          HEAD_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
+          if [ "$HEAD_SHA" != "$BUILD_SHA" ]; then
+            echo 'A newer source revision exists; this superseded release is not published.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if gh release view "$TAG" --json isDraft --jq '.isDraft' > artifacts/is-draft.txt 2>/dev/null; then
+            if [ "$(cat artifacts/is-draft.txt)" = 'false' ]; then
+              mkdir -p artifacts/existing
+              gh release download "$TAG" --pattern build.json --dir artifacts/existing
+              cmp artifacts/production/build.json artifacts/existing/build.json
+              echo 'The verified production release already exists; immutable assets are retained.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            gh release upload "$TAG" artifacts/production/real-estate.apk artifacts/production/real-estate.aab artifacts/production/SHA256SUMS artifacts/production/build.json --clobber
+          else
+            gh release create "$TAG" artifacts/production/real-estate.apk artifacts/production/real-estate.aab artifacts/production/SHA256SUMS artifacts/production/build.json --target "$BUILD_SHA" --draft --title "Real Estate for Android · Release ${GITHUB_RUN_NUMBER}" --notes-file docs/android-production.md
+          fi
+          HEAD_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
+          if [ "$HEAD_SHA" = "$BUILD_SHA" ]; then
+            gh release edit "$TAG" --draft=false --latest
+          else
+            echo 'Source changed during upload; the superseded draft was not promoted.' >> "$GITHUB_STEP_SUMMARY"
+          fi
