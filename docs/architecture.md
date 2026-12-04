@@ -89,3 +89,9 @@ The APK preview defaults to a clearly labeled, read-only offline sample catalog 
 Uploads have API-directory-based absolute storage, independent of shell working directory; database/public paths stay relative. `UPLOAD_DIR` can override physical storage but must remain persistent and owned by the service. Uploaded images are public. File replacement does not delete old successful files, preserving rollback/references; retention cleanup is an operator task.
 
 The API and database can run separately from the Expo distribution. API deployment needs an install from the workspace root, the `apps/api` source, environment secrets, a replica-set database and a persistent upload volume. Native app binaries contain the public API URL and must point at an HTTPS service for production.
+
+## Recovery screens
+
+`app/+not-found.jsx` renders a branded missing-route screen on web and native, with a return action that respects the existing session. The root layout exports a provider-independent error boundary so screen render failures and rejected lazy route imports have a safe recovery UI. It never displays exception messages or stack traces. Web recovery performs a fresh navigation to the configured entry route to clear failed module imports (`/welcome` for guest access, `/` for account-based or offline builds); native recovery retries the route. Data requests retain their existing loading, empty, retry and offline states.
+
+The static web deployment uses an SPA rewrite: an unknown URL displays the custom missing-page UI after JavaScript loads, while the HTML response is HTTP 200. This is not a server-rendered HTTP 404. Unknown API endpoints independently return HTTP 404 JSON.
