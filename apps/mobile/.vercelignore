@@ -1,0 +1,19 @@
+# Web builds need mobile source and root workspace scripts. Override the API-only root ignore.
+**/node_modules
+**/.git
+**/.vercel
+**/.expo
+**/.env*
+**/artifacts
+**/uploads
+**/*.apk
+**/*.ipa
+**/*.aab
+**/*.pem
+**/*.p12
+**/*.keystore
+**/*.jks
+**/credentials.json
+android
+ios
+dist
