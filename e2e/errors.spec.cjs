@@ -23,3 +23,15 @@ test("a route load failure shows safe recovery and retries successfully", async 
   await page.getByRole("button", { name: "Reload the app", exact: true }).click();
   await expect(page.getByRole("button", { name: "Explore properties", exact: true })).toBeVisible();
 });
+
+test("reduced motion keeps the welcome action visible and usable", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/welcome");
+  await expect(page.getByText("Find a place for your next chapter.", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Explore properties", exact: true }).click();
+  await expect(page.getByText("Property marketplace", { exact: true }).filter({ visible: true })).toBeVisible();
+  await page.getByRole("button", { name: "Switch workspace", exact: true }).filter({ visible: true }).click();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm sign out", exact: true }).click();
+  await expect(page).toHaveURL(/\/welcome$/);
+});
